@@ -1,0 +1,1033 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SIAKAD — Pengajuan KRS</title>
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+<link href="https://cdn.jsdelivr.net/npm/aos@2.3.4/dist/aos.css" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Playfair+Display:wght@700;800&display=swap" rel="stylesheet">
+<link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+<style>
+/* ============================================================ TOKENS */
+:root {
+  --primary:#1a56db; --primary-dark:#1344b8; --primary-light:#e8f0fe; --primary-mid:#4f83f0;
+  --accent:#f59e0b;  --accent-light:#fef3c7;
+  --teal:#0d9488;    --teal-light:#ccfbf1;
+  --rose:#e11d48;    --rose-light:#ffe4e6;
+  --purple:#7c3aed;  --purple-light:#ede9fe;
+  --green:#16a34a;   --green-light:#dcfce7;
+  --indigo:#4338ca;  --indigo-light:#e0e7ff;
+  --orange:#ea580c;  --orange-light:#fff7ed;
+  --soft-bg:#f0f4ff; --sidebar-bg:#0f1e45;
+  --sidebar-w:260px; --sidebar-w-col:72px; --topbar-h:64px;
+  --white:#fff; --text-dark:#1e2a4a; --text-muted:#64748b;
+  --border:rgba(26,86,219,.10);
+  --radius-lg:18px; --radius-md:12px; --radius-sm:8px;
+  --shadow-card:0 2px 20px rgba(26,86,219,.07),0 1px 4px rgba(0,0,0,.04);
+  --shadow-hover:0 8px 32px rgba(26,86,219,.14),0 2px 8px rgba(0,0,0,.06);
+  --transition:all .25s cubic-bezier(.4,0,.2,1);
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:'Plus Jakarta Sans',sans-serif;background:var(--soft-bg);color:var(--text-dark);overflow-x:hidden;}
+
+/* BG */
+.bg-anim{position:fixed;inset:0;z-index:-1;overflow:hidden;pointer-events:none;background:linear-gradient(135deg,#e8f0fe 0%,#f0f4ff 50%,#eef2ff 100%);}
+.dot-grid{position:absolute;inset:0;background-image:radial-gradient(circle,rgba(26,86,219,.055) 1.5px,transparent 1.5px);background-size:30px 30px;}
+.bg-orb{position:absolute;border-radius:50%;filter:blur(65px);animation:orbF linear infinite;opacity:.26;}
+.bg-orb-1{width:500px;height:500px;background:#bfdbfe;top:-170px;right:-130px;animation-duration:26s;}
+.bg-orb-2{width:340px;height:340px;background:#c7d2fe;bottom:-100px;left:50px;animation-duration:32s;animation-delay:-13s;}
+.bg-orb-3{width:220px;height:220px;background:#fde68a;top:50%;left:52%;animation-duration:22s;animation-delay:-7s;opacity:.14;}
+@keyframes orbF{0%{transform:translate(0,0) scale(1);}33%{transform:translate(36px,-28px) scale(1.04);}66%{transform:translate(-26px,22px) scale(.96);}100%{transform:translate(0,0) scale(1);}}
+
+/* SIDEBAR */
+.sidebar{position:fixed;top:0;left:0;bottom:0;width:var(--sidebar-w);background:var(--sidebar-bg);z-index:1040;display:flex;flex-direction:column;transition:width .3s cubic-bezier(.4,0,.2,1),transform .3s cubic-bezier(.4,0,.2,1);overflow:hidden;}
+.sidebar::before{content:'';position:absolute;width:240px;height:240px;border-radius:50%;background:rgba(79,131,240,.1);top:-80px;right:-80px;pointer-events:none;}
+.sidebar::after{content:'';position:absolute;width:160px;height:160px;border-radius:50%;background:rgba(13,148,136,.07);bottom:60px;left:-50px;pointer-events:none;}
+.sidebar-collapsed .sidebar{width:var(--sidebar-w-col);}
+.sidebar-collapsed .sidebar .nav-label,.sidebar-collapsed .sidebar .nav-section-title,.sidebar-collapsed .sidebar .sidebar-user-info,.sidebar-collapsed .sidebar .brand-text{opacity:0;pointer-events:none;width:0;overflow:hidden;}
+.sidebar-collapsed .sidebar .nav-item-link{justify-content:center;padding:11px 0;}
+.sidebar-collapsed .sidebar .nav-item-link .nav-icon{margin-right:0;}
+.sidebar-collapsed .sidebar .sidebar-brand{justify-content:center;padding:0 16px;}
+.sidebar-collapsed .main-wrapper{margin-left:var(--sidebar-w-col);}
+.sidebar-collapsed .topbar{left:var(--sidebar-w-col);}
+.sidebar-brand{height:var(--topbar-h);display:flex;align-items:center;gap:11px;padding:0 20px;border-bottom:1px solid rgba(255,255,255,.06);flex-shrink:0;}
+.brand-icon{width:38px;height:38px;background:linear-gradient(135deg,#1a56db,#4f83f0);border-radius:10px;display:flex;align-items:center;justify-content:center;color:#fff;font-size:18px;flex-shrink:0;box-shadow:0 4px 12px rgba(26,86,219,.4);}
+.brand-text h6{font-family:'Playfair Display',serif;font-size:.95rem;font-weight:800;color:#fff;margin:0;line-height:1.2;white-space:nowrap;}
+.brand-text small{font-size:.65rem;color:rgba(255,255,255,.45);font-weight:500;white-space:nowrap;}
+.sidebar-nav{flex:1;overflow-y:auto;overflow-x:hidden;padding:16px 0;scrollbar-width:thin;scrollbar-color:rgba(255,255,255,.1) transparent;}
+.sidebar-nav::-webkit-scrollbar{width:3px;}
+.sidebar-nav::-webkit-scrollbar-thumb{background:rgba(255,255,255,.1);border-radius:3px;}
+.nav-section-title{font-size:.6rem;font-weight:700;color:rgba(255,255,255,.3);letter-spacing:.1em;text-transform:uppercase;padding:14px 20px 6px;white-space:nowrap;}
+.nav-item-link{display:flex;align-items:center;padding:10px 20px;color:rgba(255,255,255,.6);text-decoration:none;transition:var(--transition);position:relative;cursor:pointer;border:none;background:none;width:100%;text-align:left;}
+.nav-item-link::before{content:'';position:absolute;left:0;top:50%;transform:translateY(-50%);width:3px;height:0;background:var(--primary-mid);border-radius:0 3px 3px 0;transition:height .25s ease;}
+.nav-item-link:hover{color:rgba(255,255,255,.9);background:rgba(255,255,255,.05);}
+.nav-item-link.active{color:#fff;background:rgba(79,131,240,.18);}
+.nav-item-link.active::before{height:28px;}
+.nav-icon{font-size:17px;width:32px;flex-shrink:0;margin-right:8px;display:flex;align-items:center;justify-content:center;}
+.nav-label{font-size:.85rem;font-weight:500;white-space:nowrap;flex:1;}
+.nav-badge{background:var(--rose);color:#fff;font-size:.6rem;font-weight:700;padding:2px 7px;border-radius:100px;flex-shrink:0;}
+.sidebar-user{padding:14px 16px;border-top:1px solid rgba(255,255,255,.06);display:flex;align-items:center;gap:10px;flex-shrink:0;}
+.user-avatar-sm{width:36px;height:36px;border-radius:10px;background:linear-gradient(135deg,var(--accent),#f87171);display:flex;align-items:center;justify-content:center;color:#fff;font-size:.8rem;font-weight:700;flex-shrink:0;}
+.sidebar-user-info .name{font-size:.82rem;font-weight:700;color:#fff;white-space:nowrap;}
+.sidebar-user-info .role{font-size:.68rem;color:rgba(255,255,255,.45);white-space:nowrap;}
+.nav-submenu{background:rgba(0,0,0,.12);overflow:hidden;max-height:0;transition:max-height .3s ease;}
+.nav-submenu.open{max-height:300px;}
+.nav-subitem{display:flex;align-items:center;padding:8px 20px 8px 56px;color:rgba(255,255,255,.45);text-decoration:none;font-size:.8rem;font-weight:500;transition:var(--transition);}
+.nav-subitem::before{content:'·';margin-right:8px;color:rgba(255,255,255,.25);}
+.nav-subitem:hover{color:rgba(255,255,255,.8);}
+.nav-subitem.active{color:#fff;}
+
+/* TOPBAR */
+.topbar{position:fixed;top:0;left:var(--sidebar-w);right:0;height:var(--topbar-h);background:rgba(240,244,255,.88);backdrop-filter:blur(16px);border-bottom:1px solid var(--border);z-index:1030;display:flex;align-items:center;padding:0 24px;gap:16px;transition:left .3s cubic-bezier(.4,0,.2,1);}
+.topbar-toggle{background:none;border:none;color:var(--text-muted);font-size:20px;padding:6px;border-radius:8px;cursor:pointer;transition:var(--transition);}
+.topbar-toggle:hover{background:var(--primary-light);color:var(--primary);}
+.topbar-breadcrumb{flex:1;}
+.topbar-breadcrumb .page-title{font-size:1rem;font-weight:700;color:var(--text-dark);margin:0;line-height:1.2;}
+.topbar-breadcrumb .breadcrumb-trail{font-size:.72rem;color:var(--text-muted);margin:0;}
+.topbar-search{position:relative;}
+.topbar-search input{width:200px;padding:8px 14px 8px 36px;border:1.5px solid var(--border);border-radius:100px;font-size:.82rem;font-family:'Plus Jakarta Sans',sans-serif;background:rgba(255,255,255,.8);color:var(--text-dark);outline:none;transition:var(--transition);}
+.topbar-search input:focus{width:260px;border-color:var(--primary);background:#fff;box-shadow:0 0 0 3px rgba(26,86,219,.08);}
+.topbar-search .si{position:absolute;left:12px;top:50%;transform:translateY(-50%);color:var(--text-muted);font-size:14px;pointer-events:none;}
+.topbar-actions{display:flex;align-items:center;gap:6px;}
+.topbar-btn{position:relative;width:38px;height:38px;border:1.5px solid var(--border);background:rgba(255,255,255,.8);border-radius:10px;color:var(--text-muted);font-size:17px;cursor:pointer;transition:var(--transition);display:flex;align-items:center;justify-content:center;}
+.topbar-btn:hover{background:var(--primary-light);color:var(--primary);border-color:var(--primary-mid);}
+.topbar-badge{position:absolute;top:5px;right:5px;width:8px;height:8px;background:var(--rose);border-radius:50%;border:1.5px solid white;}
+.topbar-user{display:flex;align-items:center;gap:9px;padding:5px 10px;border-radius:12px;cursor:pointer;transition:var(--transition);border:1.5px solid transparent;}
+.topbar-user:hover{background:rgba(255,255,255,.9);border-color:var(--border);}
+.topbar-avatar{width:34px;height:34px;border-radius:9px;background:linear-gradient(135deg,var(--primary),var(--primary-mid));display:flex;align-items:center;justify-content:center;color:#fff;font-size:.75rem;font-weight:700;}
+.topbar-user-text .name{font-size:.82rem;font-weight:700;color:var(--text-dark);display:block;line-height:1.1;}
+.topbar-user-text .role{font-size:.68rem;color:var(--text-muted);}
+
+/* LAYOUT */
+.main-wrapper{margin-left:var(--sidebar-w);padding-top:var(--topbar-h);min-height:100vh;transition:margin-left .3s cubic-bezier(.4,0,.2,1);}
+.main-content{padding:28px 24px 48px;}
+
+/* PAGE HEADER */
+.page-header{background:linear-gradient(135deg,#0f1e45 0%,#1a3a6b 50%,#1a56db 100%);border-radius:var(--radius-lg);padding:26px 28px;color:#fff;position:relative;overflow:hidden;margin-bottom:24px;box-shadow:0 8px 32px rgba(15,30,69,.3);}
+.page-header::before{content:'';position:absolute;width:340px;height:340px;border-radius:50%;background:rgba(255,255,255,.05);top:-130px;right:-70px;}
+.page-header::after{content:'';position:absolute;width:180px;height:180px;border-radius:50%;background:rgba(79,131,240,.12);bottom:-70px;right:22%;}
+.ph-inner{position:relative;z-index:1;}
+.page-header h4{font-family:'Playfair Display',serif;font-size:1.35rem;font-weight:800;margin-bottom:4px;}
+.page-header p{font-size:.83rem;color:rgba(255,255,255,.68);margin:0;}
+.ph-right{position:absolute;right:28px;top:50%;transform:translateY(-50%);display:flex;gap:10px;z-index:1;}
+.btn-ph{display:inline-flex;align-items:center;gap:6px;padding:9px 18px;border-radius:10px;font-size:.82rem;font-weight:700;cursor:pointer;transition:var(--transition);font-family:'Plus Jakarta Sans',sans-serif;border:none;}
+.btn-ph-white{background:rgba(255,255,255,.15);color:#fff;border:1.5px solid rgba(255,255,255,.25);}
+.btn-ph-white:hover{background:rgba(255,255,255,.28);}
+.btn-ph-solid{background:#fff;color:var(--primary);}
+.btn-ph-solid:hover{background:#f0f4ff;}
+
+/* PERIOD NOTICE */
+.period-notice{background:linear-gradient(135deg,rgba(245,158,11,.12),rgba(245,158,11,.06));border:1.5px solid rgba(245,158,11,.35);border-radius:var(--radius-md);padding:14px 18px;display:flex;align-items:center;gap:14px;margin-bottom:24px;}
+.period-icon{width:42px;height:42px;background:linear-gradient(135deg,#f59e0b,#fbbf24);border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:19px;color:#fff;flex-shrink:0;}
+.period-text .period-title{font-size:.88rem;font-weight:800;color:#92400e;}
+.period-text .period-desc{font-size:.75rem;color:#b45309;}
+.period-countdown{margin-left:auto;text-align:center;flex-shrink:0;}
+.countdown-num{font-family:'Playfair Display',serif;font-size:1.6rem;font-weight:800;color:#b45309;line-height:1;}
+.countdown-lbl{font-size:.62rem;color:#b45309;font-weight:700;}
+
+/* STAT MINI */
+.stat-mini{background:rgba(255,255,255,.9);border:1px solid rgba(255,255,255,.9);border-radius:var(--radius-md);box-shadow:var(--shadow-card);padding:16px 14px;transition:var(--transition);position:relative;overflow:hidden;}
+.stat-mini:hover{box-shadow:var(--shadow-hover);transform:translateY(-2px);}
+.sm-icon{width:38px;height:38px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:17px;margin-bottom:10px;}
+.sm-num{font-family:'Playfair Display',serif;font-size:1.65rem;font-weight:800;line-height:1;margin-bottom:3px;}
+.sm-lbl{font-size:.7rem;color:var(--text-muted);font-weight:500;}
+.sm-badge{display:inline-flex;align-items:center;gap:3px;font-size:.64rem;font-weight:700;padding:2px 8px;border-radius:100px;margin-top:6px;}
+
+/* VIEW TOGGLE */
+.role-toggle{display:flex;gap:4px;background:rgba(255,255,255,.7);border:1px solid var(--border);border-radius:14px;padding:5px;margin-bottom:22px;}
+.rt-btn{flex:1;padding:9px 20px;border-radius:9px;border:none;background:none;font-size:.83rem;font-weight:600;color:var(--text-muted);cursor:pointer;transition:var(--transition);font-family:'Plus Jakarta Sans',sans-serif;display:flex;align-items:center;justify-content:center;gap:7px;}
+.rt-btn.active{background:var(--primary);color:#fff;box-shadow:0 3px 10px rgba(26,86,219,.28);}
+.rt-btn:hover:not(.active){background:var(--primary-light);color:var(--primary);}
+
+/* ============================================================
+   ADMIN VIEW
+============================================================ */
+.approval-card{background:rgba(255,255,255,.9);border:1.5px solid var(--border);border-radius:var(--radius-lg);padding:18px;box-shadow:var(--shadow-card);transition:var(--transition);position:relative;overflow:hidden;}
+.approval-card:hover{box-shadow:var(--shadow-hover);transform:translateY(-2px);}
+.approval-card::before{content:'';position:absolute;left:0;top:0;bottom:0;width:4px;border-radius:4px 0 0 4px;}
+.ac-pending::before{background:linear-gradient(180deg,var(--accent),#fbbf24);}
+.ac-approved::before{background:linear-gradient(180deg,var(--green),#4ade80);}
+.ac-rejected::before{background:linear-gradient(180deg,var(--rose),#fb7185);}
+
+.ac-header{display:flex;align-items:center;gap:12px;margin-bottom:12px;}
+.ac-avatar{width:42px;height:42px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:.82rem;font-weight:800;color:#fff;flex-shrink:0;}
+.ac-name{font-size:.88rem;font-weight:800;color:var(--text-dark);line-height:1.2;margin-bottom:2px;}
+.ac-nim{font-family:monospace;font-size:.7rem;color:var(--primary);font-weight:700;background:var(--primary-light);padding:1px 7px;border-radius:5px;display:inline-block;}
+.ac-info{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-bottom:12px;}
+.ac-info-item{background:var(--soft-bg);border-radius:8px;padding:8px 8px;text-align:center;}
+.ac-info-num{font-family:'Playfair Display',serif;font-size:.92rem;font-weight:800;color:var(--text-dark);display:block;line-height:1;}
+.ac-info-lbl{font-size:.58rem;color:var(--text-muted);font-weight:500;}
+.ac-mk-list{display:flex;flex-wrap:wrap;gap:4px;margin-bottom:12px;}
+.ac-mk-chip{font-size:.65rem;font-weight:600;padding:3px 8px;border-radius:6px;background:var(--primary-light);color:var(--primary);}
+.ac-footer{display:flex;align-items:center;justify-content:space-between;padding-top:10px;border-top:1px solid rgba(26,86,219,.07);}
+.ac-date{font-size:.7rem;color:var(--text-muted);}
+.ac-actions{display:flex;gap:6px;}
+.btn-approve{padding:6px 14px;background:var(--green);color:#fff;border:none;border-radius:8px;font-size:.75rem;font-weight:700;cursor:pointer;font-family:'Plus Jakarta Sans',sans-serif;display:flex;align-items:center;gap:4px;transition:var(--transition);}
+.btn-approve:hover{background:#15803d;box-shadow:0 2px 10px rgba(22,163,74,.35);}
+.btn-reject{padding:6px 14px;background:var(--rose-light);color:var(--rose);border:1.5px solid rgba(225,29,72,.2);border-radius:8px;font-size:.75rem;font-weight:700;cursor:pointer;font-family:'Plus Jakarta Sans',sans-serif;display:flex;align-items:center;gap:4px;transition:var(--transition);}
+.btn-reject:hover{background:var(--rose);color:#fff;}
+.btn-detail{padding:6px 12px;background:var(--primary-light);color:var(--primary);border:none;border-radius:8px;font-size:.75rem;font-weight:700;cursor:pointer;font-family:'Plus Jakarta Sans',sans-serif;display:flex;align-items:center;gap:4px;transition:var(--transition);}
+.btn-detail:hover{background:var(--primary);color:#fff;}
+
+/* FILTER BAR */
+.filter-bar{background:rgba(255,255,255,.9);backdrop-filter:blur(12px);border:1px solid rgba(255,255,255,.9);border-radius:var(--radius-lg);box-shadow:var(--shadow-card);padding:14px 18px;margin-bottom:18px;display:flex;align-items:center;gap:10px;flex-wrap:wrap;}
+.fi-wrap{position:relative;flex:1;min-width:180px;}
+.fi-icon{position:absolute;left:12px;top:50%;transform:translateY(-50%);color:var(--text-muted);font-size:13px;pointer-events:none;}
+.fi-input{width:100%;padding:8px 14px 8px 36px;border:1.5px solid var(--border);border-radius:10px;font-size:.82rem;font-family:'Plus Jakarta Sans',sans-serif;background:rgba(255,255,255,.8);color:var(--text-dark);outline:none;transition:var(--transition);}
+.fi-input:focus{border-color:var(--primary);background:#fff;box-shadow:0 0 0 3px rgba(26,86,219,.07);}
+.fsel{padding:8px 12px;border:1.5px solid var(--border);border-radius:10px;font-size:.82rem;font-family:'Plus Jakarta Sans',sans-serif;background:rgba(255,255,255,.8);color:var(--text-dark);outline:none;cursor:pointer;transition:var(--transition);}
+.fsel:focus{border-color:var(--primary);}
+.btn-add{display:inline-flex;align-items:center;gap:6px;padding:8px 16px;background:var(--primary);color:#fff;border:none;border-radius:10px;font-size:.82rem;font-weight:700;font-family:'Plus Jakarta Sans',sans-serif;cursor:pointer;transition:var(--transition);}
+.btn-add:hover{background:var(--primary-dark);}
+.btn-outline{display:inline-flex;align-items:center;gap:6px;padding:8px 14px;background:transparent;color:var(--text-muted);border:1.5px solid var(--border);border-radius:10px;font-size:.82rem;font-weight:600;font-family:'Plus Jakarta Sans',sans-serif;cursor:pointer;transition:var(--transition);}
+.btn-outline:hover{background:var(--primary-light);color:var(--primary);border-color:var(--primary);}
+
+/* KRS STATUS TABS */
+.krs-tabs{display:flex;gap:0;border-bottom:2px solid var(--border);margin-bottom:20px;}
+.krs-tab{padding:10px 20px;border:none;background:none;font-size:.83rem;font-weight:600;color:var(--text-muted);cursor:pointer;transition:var(--transition);font-family:'Plus Jakarta Sans',sans-serif;border-bottom:2px solid transparent;margin-bottom:-2px;display:flex;align-items:center;gap:7px;}
+.krs-tab.active{color:var(--primary);border-bottom-color:var(--primary);}
+.krs-tab:hover:not(.active){color:var(--text-dark);}
+.krs-tab .tab-count{font-size:.65rem;font-weight:700;padding:2px 7px;border-radius:100px;}
+.krs-tab.active .tab-count{background:var(--primary-light);color:var(--primary);}
+.krs-tab:not(.active) .tab-count{background:#f1f5f9;color:var(--text-muted);}
+
+/* BADGES */
+.bp{display:inline-flex;align-items:center;gap:3px;font-size:.68rem;font-weight:700;padding:3px 10px;border-radius:100px;}
+.bp-blue{background:var(--primary-light);color:var(--primary);}
+.bp-green{background:var(--green-light);color:var(--green);}
+.bp-amber{background:var(--accent-light);color:#b45309;}
+.bp-rose{background:var(--rose-light);color:var(--rose);}
+.bp-purple{background:var(--purple-light);color:var(--purple);}
+.bp-gray{background:#f1f5f9;color:#475569;}
+
+/* ============================================================
+   STUDENT KRS FORM
+============================================================ */
+.krs-student-header{background:linear-gradient(135deg,rgba(26,86,219,.08),rgba(79,131,240,.05));border:1.5px solid rgba(26,86,219,.12);border-radius:var(--radius-lg);padding:18px;margin-bottom:20px;display:flex;align-items:center;gap:16px;flex-wrap:wrap;}
+.ksh-avatar{width:54px;height:54px;border-radius:14px;background:linear-gradient(135deg,#1a56db,#4f83f0);display:flex;align-items:center;justify-content:center;font-size:.95rem;font-weight:800;color:#fff;flex-shrink:0;}
+.ksh-info .ksh-name{font-family:'Playfair Display',serif;font-size:1.05rem;font-weight:800;color:var(--text-dark);}
+.ksh-info .ksh-meta{font-size:.75rem;color:var(--text-muted);margin-top:3px;}
+.ksh-stats{display:flex;gap:16px;margin-left:auto;flex-wrap:wrap;}
+.ksh-stat{text-align:center;}
+.ksh-stat-num{font-family:'Playfair Display',serif;font-size:1.1rem;font-weight:800;display:block;line-height:1;}
+.ksh-stat-lbl{font-size:.62rem;color:var(--text-muted);font-weight:600;}
+
+/* SKS METER */
+.sks-meter{background:rgba(255,255,255,.9);border:1px solid rgba(255,255,255,.9);border-radius:var(--radius-md);box-shadow:var(--shadow-card);padding:16px 18px;margin-bottom:16px;}
+.sks-meter-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;}
+.sks-meter-title{font-size:.85rem;font-weight:800;color:var(--text-dark);}
+.sks-meter-num{font-family:'Playfair Display',serif;font-size:1.5rem;font-weight:800;color:var(--primary);}
+.sks-meter-max{font-size:.75rem;color:var(--text-muted);}
+.sks-bar-track{height:10px;background:rgba(26,86,219,.1);border-radius:100px;overflow:hidden;position:relative;}
+.sks-bar-fill{height:100%;border-radius:100px;transition:width .6s cubic-bezier(.34,1.56,.64,1);}
+.sks-segments{display:flex;gap:8px;margin-top:8px;}
+.sks-seg{display:flex;align-items:center;gap:4px;font-size:.65rem;color:var(--text-muted);}
+.sks-seg-dot{width:8px;height:8px;border-radius:50%;}
+
+/* MK CATALOG CARD */
+.mk-catalog-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:12px;}
+.mk-card{background:rgba(255,255,255,.9);border:2px solid var(--border);border-radius:var(--radius-md);padding:14px;cursor:pointer;transition:var(--transition);position:relative;user-select:none;}
+.mk-card:hover{border-color:var(--primary);box-shadow:0 4px 16px rgba(26,86,219,.12);}
+.mk-card.selected{border-color:var(--primary);background:var(--primary-light);}
+.mk-card.selected::after{content:'✓';position:absolute;top:10px;right:12px;width:22px;height:22px;background:var(--primary);color:#fff;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:.7rem;font-weight:800;}
+.mk-card.conflict{border-color:var(--rose);background:var(--rose-light);}
+.mk-card.conflict::after{content:'⚠';position:absolute;top:10px;right:12px;width:22px;height:22px;background:var(--rose);color:#fff;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:.7rem;}
+.mk-card.unavailable{opacity:.45;cursor:not-allowed;filter:grayscale(.5);}
+.mk-code{font-family:monospace;font-size:.7rem;font-weight:700;color:var(--primary);background:var(--primary-light);padding:2px 7px;border-radius:5px;display:inline-block;margin-bottom:6px;}
+.mk-name{font-size:.85rem;font-weight:800;color:var(--text-dark);margin-bottom:3px;line-height:1.3;}
+.mk-meta{font-size:.7rem;color:var(--text-muted);margin-bottom:8px;}
+.mk-tags{display:flex;align-items:center;gap:5px;flex-wrap:wrap;}
+.mk-sks{font-family:'Playfair Display',serif;font-size:.85rem;font-weight:800;background:var(--primary-light);color:var(--primary);padding:2px 9px;border-radius:7px;}
+.mk-type{font-size:.62rem;font-weight:700;padding:2px 7px;border-radius:6px;}
+.mk-slot{font-size:.62rem;color:var(--text-muted);}
+.mk-schedule-badge{font-size:.62rem;font-weight:600;padding:2px 7px;border-radius:6px;background:#f1f5f9;color:#475569;}
+
+/* SELECTED MK TABLE */
+.selected-mk-table{width:100%;border-collapse:separate;border-spacing:0;font-size:.82rem;}
+.selected-mk-table th{background:rgba(240,244,255,.8);font-weight:700;color:var(--text-dark);padding:10px 12px;white-space:nowrap;border-bottom:2px solid var(--border);}
+.selected-mk-table td{padding:10px 12px;border-bottom:1px solid rgba(26,86,219,.05);vertical-align:middle;}
+.selected-mk-table tbody tr:last-child td{border-bottom:none;}
+.selected-mk-table tbody tr:hover td{background:rgba(26,86,219,.02);}
+
+/* STICKY FOOTER */
+.krs-sticky-footer{position:sticky;bottom:0;background:rgba(255,255,255,.95);backdrop-filter:blur(16px);border-top:1.5px solid var(--border);padding:14px 24px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;z-index:100;margin:0 -24px;box-shadow:0 -4px 20px rgba(26,86,219,.08);}
+.ksf-info{display:flex;align-items:center;gap:16px;}
+.ksf-stat{text-align:center;}
+.ksf-num{font-family:'Playfair Display',serif;font-size:1.2rem;font-weight:800;color:var(--primary);display:block;line-height:1;}
+.ksf-lbl{font-size:.62rem;color:var(--text-muted);font-weight:600;}
+.btn-submit-krs{padding:12px 28px;background:linear-gradient(135deg,var(--primary),var(--primary-mid));color:#fff;border:none;border-radius:12px;font-size:.9rem;font-weight:800;font-family:'Plus Jakarta Sans',sans-serif;cursor:pointer;transition:var(--transition);display:flex;align-items:center;gap:8px;box-shadow:0 4px 16px rgba(26,86,219,.3);}
+.btn-submit-krs:hover{transform:translateY(-2px);box-shadow:0 8px 24px rgba(26,86,219,.4);}
+.btn-submit-krs:disabled{opacity:.5;cursor:not-allowed;transform:none;}
+
+/* CONFLICT ALERT */
+.conflict-alert{background:linear-gradient(135deg,rgba(225,29,72,.08),rgba(225,29,72,.04));border:1.5px solid rgba(225,29,72,.25);border-radius:var(--radius-md);padding:12px 16px;display:flex;align-items:flex-start;gap:10px;margin-bottom:16px;animation:slideIn .3s ease;}
+@keyframes slideIn{from{opacity:0;transform:translateY(-8px);}to{opacity:1;transform:translateY(0);}}
+.conflict-icon{font-size:18px;color:var(--rose);flex-shrink:0;margin-top:1px;}
+.conflict-text{font-size:.78rem;color:#9f1239;line-height:1.5;}
+
+/* MODAL */
+.modal-custom .modal-content{border-radius:var(--radius-lg);border:none;box-shadow:0 20px 60px rgba(26,86,219,.15);}
+.modal-custom .modal-header{border-bottom:1px solid var(--border);padding:20px 24px 16px;}
+.modal-custom .modal-title{font-weight:800;font-size:1rem;color:var(--text-dark);}
+.modal-custom .modal-body{padding:20px 24px;}
+.modal-custom .modal-footer{border-top:1px solid var(--border);padding:14px 24px;}
+.form-label-c{font-size:.79rem;font-weight:700;color:var(--text-dark);margin-bottom:5px;display:block;}
+.form-ctrl{width:100%;padding:10px 14px;border:1.5px solid var(--border);border-radius:10px;font-size:.84rem;font-family:'Plus Jakarta Sans',sans-serif;color:var(--text-dark);background:rgba(255,255,255,.8);outline:none;transition:var(--transition);}
+.form-ctrl:focus{border-color:var(--primary);box-shadow:0 0 0 3px rgba(26,86,219,.08);}
+
+/* CARD CUSTOM */
+.card-custom{background:rgba(255,255,255,.88);backdrop-filter:blur(12px);border:1px solid rgba(255,255,255,.9);border-radius:var(--radius-lg);box-shadow:var(--shadow-card);overflow:hidden;}
+
+/* MOBILE */
+.sidebar-overlay{display:none;position:fixed;inset:0;background:rgba(15,30,69,.5);z-index:1039;backdrop-filter:blur(2px);}
+@media(max-width:991.98px){
+  .sidebar{transform:translateX(-100%);width:var(--sidebar-w) !important;}
+  .sidebar-open .sidebar{transform:translateX(0);box-shadow:8px 0 40px rgba(0,0,0,.2);}
+  .sidebar-open .sidebar-overlay{display:block;}
+  .main-wrapper{margin-left:0 !important;}
+  .topbar{left:0 !important;}
+  .ph-right{display:none;}
+  .topbar-search{display:none;}
+  .mk-catalog-grid{grid-template-columns:1fr;}
+  .ksh-stats{display:none;}
+}
+@media(max-width:575.98px){.main-content{padding:16px 14px 100px;}}
+
+.scroll-top{position:fixed;bottom:100px;right:28px;width:40px;height:40px;background:var(--primary);color:white;border:none;border-radius:12px;font-size:18px;cursor:pointer;display:flex;align-items:center;justify-content:center;box-shadow:0 4px 16px rgba(26,86,219,.3);transition:var(--transition);z-index:99;opacity:0;transform:translateY(10px);}
+.scroll-top.visible{opacity:1;transform:translateY(0);}
+.scroll-top:hover{background:var(--primary-dark);}
+</style>
+</head>
+<body>
+<div class="bg-anim"><div class="dot-grid"></div><div class="bg-orb bg-orb-1"></div><div class="bg-orb bg-orb-2"></div><div class="bg-orb bg-orb-3"></div></div>
+<div class="sidebar-overlay" id="sidebarOverlay" onclick="closeSidebar()"></div>
+
+<!-- ===== SIDEBAR ===== -->
+<aside class="sidebar" id="mainSidebar">
+  <div class="sidebar-brand">
+    <div class="brand-icon"><i class="bi bi-mortarboard-fill"></i></div>
+    <div class="brand-text"><h6>SIAKAD</h6><small>Universitas Nusantara</small></div>
+  </div>
+  <nav class="sidebar-nav">
+    <div class="nav-section-title">MENU UTAMA</div>
+    <a class="nav-item-link" href="#"><span class="nav-icon"><i class="bi bi-grid-1x2-fill"></i></span><span class="nav-label">Dashboard</span></a>
+    <button class="nav-item-link" onclick="toggleMenu('mAkademik',this)">
+      <span class="nav-icon"><i class="bi bi-book-fill"></i></span><span class="nav-label">Akademik</span>
+      <i class="bi bi-chevron-down ms-auto" style="font-size:11px;color:rgba(255,255,255,.35);transition:transform .25s;" id="chevAkademik"></i>
+    </button>
+    <div class="nav-submenu" id="mAkademik">
+      <a href="#" class="nav-subitem">Kurikulum</a><a href="#" class="nav-subitem">Mata Kuliah</a>
+      <a href="#" class="nav-subitem">Jadwal Kuliah</a><a href="#" class="nav-subitem">Kalender Akademik</a>
+    </div>
+    <a class="nav-item-link" href="#"><span class="nav-icon"><i class="bi bi-people-fill"></i></span><span class="nav-label">Mahasiswa</span></a>
+    <a class="nav-item-link" href="#"><span class="nav-icon"><i class="bi bi-person-badge-fill"></i></span><span class="nav-label">Dosen & Staf</span></a>
+    <button class="nav-item-link active" onclick="toggleMenu('mKRS',this)">
+      <span class="nav-icon"><i class="bi bi-journal-check"></i></span><span class="nav-label">KRS & Nilai</span>
+      <i class="bi bi-chevron-down ms-auto" style="font-size:11px;color:rgba(255,255,255,.65);transition:transform .25s;transform:rotate(180deg);" id="chevKRS"></i>
+    </button>
+    <div class="nav-submenu open" id="mKRS">
+      <a href="#" class="nav-subitem active">Pengajuan KRS</a>
+      <a href="#" class="nav-subitem">Input Nilai</a>
+      <a href="#" class="nav-subitem">Transkrip</a>
+      <a href="#" class="nav-subitem">Rekap KHS</a>
+    </div>
+    <a class="nav-item-link" href="#"><span class="nav-icon"><i class="bi bi-calendar3-week"></i></span><span class="nav-label">Absensi</span><span class="nav-badge">3</span></a>
+    <div class="nav-section-title">KEUANGAN</div>
+    <a class="nav-item-link" href="#"><span class="nav-icon"><i class="bi bi-wallet2"></i></span><span class="nav-label">Tagihan & SPP</span></a>
+    <div class="nav-section-title">SISTEM</div>
+    <a class="nav-item-link" href="#"><span class="nav-icon"><i class="bi bi-shield-lock-fill"></i></span><span class="nav-label">Roles & Akses</span></a>
+    <a class="nav-item-link" href="#"><span class="nav-icon"><i class="bi bi-gear-fill"></i></span><span class="nav-label">Pengaturan</span></a>
+  </nav>
+  <div class="sidebar-user">
+    <div class="user-avatar-sm">AR</div>
+    <div class="sidebar-user-info"><div class="name">Admin Registrar</div><div class="role">Super Admin</div></div>
+    <button style="background:none;border:none;color:rgba(255,255,255,.3);font-size:14px;cursor:pointer;flex-shrink:0;"><i class="bi bi-box-arrow-right"></i></button>
+  </div>
+</aside>
+
+<!-- ===== TOPBAR ===== -->
+<header class="topbar">
+  <button class="topbar-toggle" onclick="toggleSidebar()"><i class="bi bi-list"></i></button>
+  <div class="topbar-breadcrumb">
+    <p class="page-title">Pengajuan KRS</p>
+    <p class="breadcrumb-trail">SIAKAD / KRS & Nilai / Pengajuan KRS</p>
+  </div>
+  <div class="topbar-search"><i class="bi bi-search si"></i><input type="text" placeholder="Cari mahasiswa, mata kuliah..."></div>
+  <div class="topbar-actions">
+    <button class="topbar-btn"><i class="bi bi-bell"></i><span class="topbar-badge"></span></button>
+    <button class="topbar-btn"><i class="bi bi-chat-dots"></i></button>
+  </div>
+  <div class="topbar-user">
+    <div class="topbar-avatar">AR</div>
+    <div class="topbar-user-text d-none d-md-block"><span class="name">Admin Registrar</span><span class="role">Super Admin</span></div>
+  </div>
+</header>
+
+<!-- ===== MAIN ===== -->
+<div class="main-wrapper" id="mainWrapper">
+<div class="main-content">
+
+  <!-- PAGE HEADER -->
+  <div class="page-header" data-aos="fade-down" data-aos-duration="550">
+    <div class="ph-inner">
+      <h4><i class="bi bi-journal-check me-2"></i>Pengajuan KRS</h4>
+      <p>Kartu Rencana Studi · Semester Gasal 2025/2026 · Batas: 10 Juni 2026</p>
+    </div>
+    <div class="ph-right">
+      <button class="btn-ph btn-ph-white" onclick="openModal('modalBulkApprove')"><i class="bi bi-check-all"></i> Approve Massal</button>
+      <button class="btn-ph btn-ph-solid" onclick="openModal('modalSettingKRS')"><i class="bi bi-sliders"></i> Pengaturan KRS</button>
+    </div>
+  </div>
+
+  <!-- PERIOD NOTICE -->
+  <div class="period-notice" data-aos="fade-up" data-aos-duration="400">
+    <div class="period-icon"><i class="bi bi-clock-history"></i></div>
+    <div class="period-text">
+      <div class="period-title">Periode Pengisian KRS Masih Aktif</div>
+      <div class="period-desc">Mahasiswa dapat mengisi dan mengubah KRS hingga <strong>10 Juni 2026 pukul 23:59 WIB</strong>. Setelah batas waktu, pengisian ditutup otomatis oleh sistem.</div>
+    </div>
+    <div class="period-countdown">
+      <div class="countdown-num" id="countdownDays">5</div>
+      <div class="countdown-lbl">Hari Tersisa</div>
+    </div>
+  </div>
+
+  <!-- STAT CARDS -->
+  <div class="row g-3 mb-4">
+    <div class="col-6 col-md-4 col-lg-2" data-aos="fade-up" data-aos-delay="0">
+      <div class="stat-mini">
+        <div class="sm-icon" style="background:var(--primary-light);color:var(--primary);"><i class="bi bi-people-fill"></i></div>
+        <div class="sm-num" style="color:var(--primary);" data-count="11842">0</div>
+        <div class="sm-lbl">Total Mahasiswa Aktif</div>
+        <div class="sm-badge" style="background:var(--primary-light);color:var(--primary);">Wajib KRS</div>
+      </div>
+    </div>
+    <div class="col-6 col-md-4 col-lg-2" data-aos="fade-up" data-aos-delay="70">
+      <div class="stat-mini">
+        <div class="sm-icon" style="background:var(--green-light);color:var(--green);"><i class="bi bi-check2-circle"></i></div>
+        <div class="sm-num" style="color:var(--green);" data-count="9247">0</div>
+        <div class="sm-lbl">KRS Disetujui</div>
+        <div class="sm-badge" style="background:var(--green-light);color:var(--green);">78.1%</div>
+      </div>
+    </div>
+    <div class="col-6 col-md-4 col-lg-2" data-aos="fade-up" data-aos-delay="140">
+      <div class="stat-mini">
+        <div class="sm-icon" style="background:var(--accent-light);color:#b45309;"><i class="bi bi-hourglass-split"></i></div>
+        <div class="sm-num" style="color:#b45309;" data-count="1438">0</div>
+        <div class="sm-lbl">Menunggu Approval</div>
+        <div class="sm-badge" style="background:var(--accent-light);color:#b45309);">12.1%</div>
+      </div>
+    </div>
+    <div class="col-6 col-md-4 col-lg-2" data-aos="fade-up" data-aos-delay="210">
+      <div class="stat-mini">
+        <div class="sm-icon" style="background:var(--rose-light);color:var(--rose);"><i class="bi bi-x-circle-fill"></i></div>
+        <div class="sm-num" style="color:var(--rose);" data-count="142">0</div>
+        <div class="sm-lbl">KRS Ditolak</div>
+        <div class="sm-badge" style="background:var(--rose-light);color:var(--rose);">1.2%</div>
+      </div>
+    </div>
+    <div class="col-6 col-md-4 col-lg-2" data-aos="fade-up" data-aos-delay="280">
+      <div class="stat-mini">
+        <div class="sm-icon" style="background:#f1f5f9;color:#475569;"><i class="bi bi-pencil-square"></i></div>
+        <div class="sm-num" style="color:#475569;" data-count="1015">0</div>
+        <div class="sm-lbl">Belum Mengisi</div>
+        <div class="sm-badge" style="background:#f1f5f9;color:#475569;">8.6%</div>
+      </div>
+    </div>
+    <div class="col-6 col-md-4 col-lg-2" data-aos="fade-up" data-aos-delay="350">
+      <div class="stat-mini">
+        <div class="sm-icon" style="background:var(--teal-light);color:var(--teal);"><i class="bi bi-bar-chart-fill"></i></div>
+        <div class="sm-num" style="color:var(--teal);">19.4</div>
+        <div class="sm-lbl">Rata-rata SKS/Mhs</div>
+        <div class="sm-badge" style="background:var(--teal-light);color:var(--teal);">Semester ini</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ROLE TOGGLE -->
+  <div class="role-toggle" data-aos="fade-up" data-aos-duration="400">
+    <button class="rt-btn active" id="btnAdmin" onclick="setRole('admin')"><i class="bi bi-shield-lock-fill"></i> Tampilan Admin / Dosen Wali</button>
+    <button class="rt-btn" id="btnStudent" onclick="setRole('student')"><i class="bi bi-mortarboard-fill"></i> Tampilan Mahasiswa (Pengisian KRS)</button>
+  </div>
+
+  <!-- ============================================================
+       ADMIN VIEW
+  ============================================================ -->
+  <div id="adminView">
+
+    <!-- Filter bar -->
+    <div class="filter-bar" data-aos="fade-up" data-aos-duration="400">
+      <div class="fi-wrap"><i class="bi bi-search fi-icon"></i><input class="fi-input" type="text" id="adminSearch" placeholder="Cari NIM, nama mahasiswa..." oninput="filterAdmin()"></div>
+      <select class="fsel" id="adminFilterProdi" onchange="filterAdmin()"><option value="">Semua Prodi</option><option>Teknik Informatika</option><option>Sistem Informasi</option><option>Manajemen Bisnis</option><option>Ilmu Hukum</option></select>
+      <select class="fsel" id="adminFilterSem" onchange="filterAdmin()"><option value="">Semua Semester</option><option>Semester 1</option><option>Semester 3</option><option>Semester 5</option><option>Semester 7</option></select>
+      <button class="btn-add" onclick="openModal('modalBulkApprove')"><i class="bi bi-check-all"></i> Approve Semua</button>
+      <button class="btn-outline"><i class="bi bi-download"></i> Export Rekap</button>
+    </div>
+
+    <!-- KRS Status Tabs -->
+    <div class="krs-tabs">
+      <button class="krs-tab active" onclick="filterKRSTab('all',this)"><i class="bi bi-grid-3x3-gap-fill"></i>Semua <span class="tab-count">1580</span></button>
+      <button class="krs-tab" onclick="filterKRSTab('pending',this)"><i class="bi bi-hourglass-split"></i>Menunggu <span class="tab-count">143</span></button>
+      <button class="krs-tab" onclick="filterKRSTab('approved',this)"><i class="bi bi-check-circle-fill"></i>Disetujui <span class="tab-count">1290</span></button>
+      <button class="krs-tab" onclick="filterKRSTab('rejected',this)"><i class="bi bi-x-circle-fill"></i>Ditolak <span class="tab-count">47</span></button>
+      <button class="krs-tab" onclick="filterKRSTab('revision',this)"><i class="bi bi-arrow-counterclockwise"></i>Revisi <span class="tab-count">100</span></button>
+    </div>
+
+    <div class="row g-3" id="approvalGrid"></div>
+
+    <!-- Load more -->
+    <div style="text-align:center;padding:24px 0;" data-aos="fade-up">
+      <button class="btn-outline"><i class="bi bi-arrow-clockwise"></i> Muat Lebih Banyak</button>
+    </div>
+  </div>
+
+  <!-- ============================================================
+       STUDENT KRS FORM
+  ============================================================ -->
+  <div id="studentView" style="display:none;">
+
+    <!-- Student header info -->
+    <div class="krs-student-header" data-aos="fade-down">
+      <div class="ksh-avatar">BS</div>
+      <div class="ksh-info">
+        <div class="ksh-name">Budi Santoso</div>
+        <div class="ksh-meta">NIM: 22101001 · Teknik Informatika · Angkatan 2022 · Semester 5</div>
+        <div style="margin-top:5px;display:flex;gap:6px;flex-wrap:wrap;">
+          <span class="bp bp-green"><i class="bi bi-check-circle-fill"></i>Status: Aktif</span>
+          <span class="bp bp-amber"><i class="bi bi-wallet2"></i>SPP: Lunas</span>
+          <span class="bp bp-blue"><i class="bi bi-person-badge-fill"></i>Dosen Wali: Dr. Rina W.</span>
+        </div>
+      </div>
+      <div class="ksh-stats">
+        <div class="ksh-stat"><span class="ksh-stat-num" style="color:var(--primary);">86</span><span class="ksh-stat-lbl">SKS Lulus</span></div>
+        <div class="ksh-stat"><span class="ksh-stat-num" style="color:var(--teal);">3.52</span><span class="ksh-stat-lbl">IPK</span></div>
+        <div class="ksh-stat"><span class="ksh-stat-num" style="color:var(--green);">24</span><span class="ksh-stat-lbl">SKS Maks</span></div>
+        <div class="ksh-stat"><span class="ksh-stat-num" style="color:var(--accent);">9</span><span class="ksh-stat-lbl">MK Tersedia</span></div>
+      </div>
+    </div>
+
+    <div class="row g-3">
+      <!-- Left: MK Catalog -->
+      <div class="col-12 col-lg-8">
+
+        <!-- SKS Meter -->
+        <div class="sks-meter" data-aos="fade-right">
+          <div class="sks-meter-header">
+            <div class="sks-meter-title"><i class="bi bi-speedometer2 me-2 text-primary"></i>Meter SKS</div>
+            <div><span class="sks-meter-num" id="currentSKS">0</span><span class="sks-meter-max"> / 24 SKS maksimum</span></div>
+          </div>
+          <div class="sks-bar-track">
+            <div class="sks-bar-fill" id="sksFill" style="width:0%;background:linear-gradient(90deg,var(--primary),var(--primary-mid));"></div>
+          </div>
+          <div class="sks-segments">
+            <div class="sks-seg"><div class="sks-seg-dot" style="background:var(--primary);"></div>Dipilih: <strong id="segSelected">0 SKS</strong></div>
+            <div class="sks-seg"><div class="sks-seg-dot" style="background:var(--green);"></div>Tersisa: <strong id="segRemaining">24 SKS</strong></div>
+            <div class="sks-seg"><div class="sks-seg-dot" style="background:var(--accent);"></div>Maks IPK ≥3.0: 24 SKS</div>
+          </div>
+        </div>
+
+        <!-- Conflict Alert -->
+        <div class="conflict-alert" id="conflictAlert" style="display:none;">
+          <i class="bi bi-exclamation-triangle-fill conflict-icon"></i>
+          <div class="conflict-text" id="conflictText">Terdapat konflik jadwal antara mata kuliah yang dipilih.</div>
+        </div>
+
+        <!-- Filter catalog -->
+        <div class="filter-bar" style="margin-bottom:14px;" data-aos="fade-up">
+          <div class="fi-wrap"><i class="bi bi-search fi-icon"></i><input class="fi-input" type="text" placeholder="Cari mata kuliah..." oninput="filterCatalog(this.value)"></div>
+          <select class="fsel" onchange="filterCatalog()"><option>Semua Jenis</option><option>Wajib</option><option>Pilihan</option><option>Praktikum</option></select>
+          <select class="fsel" id="semesterFilter"><option>Semester 5</option><option>Semester 6</option><option>Lintas Semester</option></select>
+          <span style="font-size:.75rem;color:var(--text-muted);white-space:nowrap;">Klik kartu untuk memilih MK</span>
+        </div>
+
+        <!-- MK Catalog -->
+        <div class="mk-catalog-grid" id="mkCatalogGrid" data-aos="fade-up" data-aos-duration="500">
+          <!-- Injected by JS -->
+        </div>
+
+      </div><!-- /col lg-8 -->
+
+      <!-- Right: Selected MK + Summary -->
+      <div class="col-12 col-lg-4">
+
+        <!-- Selected MK Summary -->
+        <div class="card-custom mb-3" data-aos="fade-left" data-aos-delay="100">
+          <div style="padding:16px 18px 0;display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;">
+            <div style="font-size:.88rem;font-weight:800;color:var(--text-dark);"><i class="bi bi-journal-check text-primary me-2"></i>MK Dipilih</div>
+            <span class="bp bp-blue" id="selectedCount2">0 MK</span>
+          </div>
+          <div style="padding:0 18px 16px;overflow-x:auto;">
+            <table class="selected-mk-table" id="selectedTable">
+              <thead><tr><th>Mata Kuliah</th><th>SKS</th><th>Jadwal</th><th></th></tr></thead>
+              <tbody id="selectedTableBody">
+                <tr id="emptyRow"><td colspan="4" style="text-align:center;padding:24px;color:var(--text-muted);font-size:.78rem;"><i class="bi bi-journal-x" style="font-size:24px;display:block;margin-bottom:8px;opacity:.4;"></i>Belum ada mata kuliah dipilih</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Jadwal Visual (mini week view) -->
+        <div class="card-custom mb-3" data-aos="fade-left" data-aos-delay="150">
+          <div style="padding:16px 18px 0;font-size:.88rem;font-weight:800;color:var(--text-dark);margin-bottom:12px;"><i class="bi bi-calendar3-week text-teal me-2" style="color:var(--teal);"></i>Jadwal Mingguan</div>
+          <div style="padding:0 18px 16px;" id="weeklySchedule">
+            <div style="font-size:.75rem;color:var(--text-muted);text-align:center;padding:16px;">Pilih mata kuliah untuk melihat jadwal</div>
+          </div>
+        </div>
+
+        <!-- Catatan untuk Dosen Wali -->
+        <div class="card-custom" data-aos="fade-left" data-aos-delay="200">
+          <div style="padding:16px 18px 0;font-size:.88rem;font-weight:800;color:var(--text-dark);margin-bottom:10px;"><i class="bi bi-chat-left-text-fill text-purple me-2" style="color:var(--purple);"></i>Catatan untuk Dosen Wali</div>
+          <div style="padding:0 18px 16px;">
+            <textarea class="form-ctrl" rows="3" placeholder="Tulis catatan atau pertanyaan untuk dosen wali Anda (opsional)..." style="resize:vertical;"></textarea>
+            <div style="font-size:.68rem;color:var(--text-muted);margin-top:4px;">Catatan ini akan terlihat oleh dosen wali saat mereview KRS Anda.</div>
+          </div>
+        </div>
+
+      </div><!-- /col lg-4 -->
+    </div><!-- /row -->
+
+    <!-- STICKY FOOTER -->
+    <div class="krs-sticky-footer">
+      <div class="ksf-info">
+        <div style="font-size:.82rem;color:var(--text-muted);margin-right:8px;">Status:</div>
+        <span class="bp bp-amber"><i class="bi bi-pencil-square"></i>Draft - Belum Diajukan</span>
+        <div style="width:1px;height:28px;background:var(--border);margin:0 8px;"></div>
+        <div class="ksf-stat"><span class="ksf-num" id="footerSKS">0</span><span class="ksf-lbl">SKS Dipilih</span></div>
+        <div class="ksf-stat"><span class="ksf-num" id="footerMK">0</span><span class="ksf-lbl">Mata Kuliah</span></div>
+        <div class="ksf-stat"><span class="ksf-num" style="color:var(--green);" id="footerRemaining">24</span><span class="ksf-lbl">SKS Sisa</span></div>
+      </div>
+      <div style="display:flex;gap:8px;">
+        <button class="btn-outline" onclick="saveDraft()"><i class="bi bi-save"></i> Simpan Draft</button>
+        <button class="btn-submit-krs" id="btnSubmitKRS" onclick="submitKRS()" disabled><i class="bi bi-send-fill"></i> Ajukan KRS ke Dosen Wali</button>
+      </div>
+    </div>
+
+  </div><!-- /student view -->
+
+</div><!-- /main-content -->
+</div><!-- /main-wrapper -->
+
+<!-- MODAL: APPROVAL DETAIL -->
+<div class="modal fade modal-custom" id="modalApproval" tabindex="-1">
+  <div class="modal-dialog modal-lg modal-dialog-centered">
+    <div class="modal-content">
+      <div class="modal-header">
+        <div><h5 class="modal-title" id="approvalModalTitle">Detail KRS Mahasiswa</h5><div style="font-size:.72rem;color:var(--text-muted);">Review dan berikan keputusan untuk pengajuan KRS ini</div></div>
+        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+      </div>
+      <div class="modal-body" id="approvalModalBody">
+        <!-- Injected by JS -->
+      </div>
+      <div class="modal-footer" style="justify-content:space-between;">
+        <button class="btn-reject" data-bs-dismiss="modal" onclick="showToast('KRS ditolak. Mahasiswa akan diberi notifikasi.','error')"><i class="bi bi-x-circle-fill"></i> Tolak KRS</button>
+        <div style="display:flex;gap:8px;">
+          <button class="btn-detail" data-bs-dismiss="modal"><i class="bi bi-arrow-counterclockwise"></i> Minta Revisi</button>
+          <button class="btn-approve" data-bs-dismiss="modal" onclick="showToast('KRS berhasil disetujui!','success')"><i class="bi bi-check-circle-fill"></i> Setujui KRS</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL: BULK APPROVE -->
+<div class="modal fade modal-custom" id="modalBulkApprove" tabindex="-1">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content">
+      <div class="modal-header"><h5 class="modal-title">Approve KRS Massal</h5><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div>
+      <div class="modal-body">
+        <div style="text-align:center;padding:12px 0 20px;">
+          <div style="width:64px;height:64px;background:var(--green-light);border-radius:18px;display:flex;align-items:center;justify-content:center;font-size:28px;color:var(--green);margin:0 auto 14px;"><i class="bi bi-check2-all"></i></div>
+          <div style="font-size:.95rem;font-weight:800;color:var(--text-dark);margin-bottom:6px;">Approve KRS Massal</div>
+          <div style="font-size:.8rem;color:var(--text-muted);line-height:1.5;">Tindakan ini akan menyetujui semua KRS yang statusnya <strong>Menunggu Persetujuan</strong>. Pastikan Anda sudah mereview terlebih dahulu.</div>
+        </div>
+        <div class="row g-2 mb-3">
+          <div class="col-6"><label class="form-label-c">Filter Prodi</label><select class="form-ctrl"><option>Semua Prodi</option><option>Teknik Informatika</option></select></div>
+          <div class="col-6"><label class="form-label-c">Filter Semester</label><select class="form-ctrl"><option>Semua Semester</option><option>Semester 5</option></select></div>
+        </div>
+        <div style="background:var(--green-light);border-radius:10px;padding:12px 14px;display:flex;gap:10px;">
+          <i class="bi bi-info-circle-fill" style="color:var(--green);flex-shrink:0;margin-top:1px;"></i>
+          <div style="font-size:.75rem;color:#14532d;line-height:1.5;"><strong>143 KRS</strong> akan disetujui sekaligus. Mahasiswa akan mendapatkan notifikasi email secara otomatis.</div>
+        </div>
+      </div>
+      <div class="modal-footer" style="justify-content:space-between;">
+        <button class="btn-outline" data-bs-dismiss="modal">Batal</button>
+        <button class="btn-approve" data-bs-dismiss="modal" onclick="showToast('143 KRS berhasil disetujui!')"><i class="bi bi-check2-all"></i> Approve 143 KRS Sekaligus</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL: SETTING KRS -->
+<div class="modal fade modal-custom" id="modalSettingKRS" tabindex="-1">
+  <div class="modal-dialog modal-lg modal-dialog-centered">
+    <div class="modal-content">
+      <div class="modal-header"><h5 class="modal-title"><i class="bi bi-sliders me-2 text-primary"></i>Pengaturan Periode KRS</h5><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div>
+      <div class="modal-body">
+        <div class="row g-3">
+          <div class="col-md-6"><label class="form-label-c">Tahun Akademik</label><select class="form-ctrl"><option>2025/2026 Gasal</option><option>2025/2026 Genap</option></select></div>
+          <div class="col-md-6"><label class="form-label-c">Status Periode</label><select class="form-ctrl"><option>Aktif (Buka)</option><option>Ditutup</option><option>Perpanjangan</option></select></div>
+          <div class="col-md-6"><label class="form-label-c">Tanggal Mulai KRS</label><input class="form-ctrl" type="date" value="2026-06-01"></div>
+          <div class="col-md-6"><label class="form-label-c">Tanggal Batas KRS</label><input class="form-ctrl" type="date" value="2026-06-10"></div>
+          <div class="col-md-4"><label class="form-label-c">SKS Minimum</label><input class="form-ctrl" type="number" value="12"></div>
+          <div class="col-md-4"><label class="form-label-c">SKS Maximum Default</label><input class="form-ctrl" type="number" value="24"></div>
+          <div class="col-md-4"><label class="form-label-c">SKS Max IPK &lt; 2.0</label><input class="form-ctrl" type="number" value="16"></div>
+          <div class="col-12">
+            <div style="padding:12px 14px;background:var(--accent-light);border-radius:10px;font-size:.75rem;color:#92400e;line-height:1.5;"><i class="bi bi-exclamation-triangle-fill me-2"></i>Perubahan pengaturan akan berlaku segera dan memengaruhi semua mahasiswa yang sedang mengisi KRS.</div>
+          </div>
+        </div>
+      </div>
+      <div class="modal-footer" style="justify-content:space-between;">
+        <button class="btn-outline" data-bs-dismiss="modal">Batal</button>
+        <button class="btn-add" data-bs-dismiss="modal" onclick="showToast('Pengaturan KRS berhasil disimpan')"><i class="bi bi-check-lg"></i> Simpan Pengaturan</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL: SUBMIT SUCCESS -->
+<div class="modal fade modal-custom" id="modalSuccess" tabindex="-1">
+  <div class="modal-dialog modal-dialog-centered modal-sm">
+    <div class="modal-content">
+      <div class="modal-body" style="text-align:center;padding:32px 24px;">
+        <div style="width:68px;height:68px;background:var(--green-light);border-radius:18px;display:flex;align-items:center;justify-content:center;font-size:28px;color:var(--green);margin:0 auto 16px;animation:popIn .4s cubic-bezier(.34,1.56,.64,1);"><i class="bi bi-check-circle-fill"></i></div>
+        <div style="font-family:'Playfair Display',serif;font-size:1.1rem;font-weight:800;color:var(--text-dark);margin-bottom:6px;">KRS Berhasil Diajukan!</div>
+        <div style="font-size:.8rem;color:var(--text-muted);line-height:1.5;margin-bottom:16px;">KRS Anda telah dikirim ke Dosen Wali <strong>Dr. Rina W.</strong> untuk ditinjau. Anda akan mendapat notifikasi setelah diproses.</div>
+        <div style="background:var(--soft-bg);border-radius:10px;padding:12px;margin-bottom:16px;text-align:left;">
+          <div style="font-size:.72rem;color:var(--text-muted);margin-bottom:4px;">Ringkasan KRS</div>
+          <div style="font-size:.82rem;font-weight:700;color:var(--text-dark);" id="successSummary">0 Mata Kuliah · 0 SKS</div>
+        </div>
+        <button class="btn-add" style="width:100%;" data-bs-dismiss="modal"><i class="bi bi-check-lg"></i> Selesai</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<button class="scroll-top" id="scrollTop" onclick="window.scrollTo({top:0,behavior:'smooth'})"><i class="bi bi-chevron-up"></i></button>
+
+<style>
+@keyframes popIn{from{transform:scale(.5);opacity:0;}to{transform:scale(1);opacity:1;}}
+</style>
+
+<!-- SCRIPTS -->
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/aos@2.3.4/dist/aos.js"></script>
+<script>
+AOS.init({once:true,offset:30,easing:'ease-out-cubic'});
+
+/* SIDEBAR */
+let isColl=false;
+function toggleSidebar(){if(window.innerWidth<992)document.body.classList.toggle('sidebar-open');else{isColl=!isColl;document.body.classList.toggle('sidebar-collapsed',isColl);}}
+function closeSidebar(){document.body.classList.remove('sidebar-open');}
+window.addEventListener('resize',()=>{if(window.innerWidth>=992)document.body.classList.remove('sidebar-open');});
+function toggleMenu(id){const m=document.getElementById(id);m.classList.toggle('open');}
+
+/* COUNTERS */
+function animateCounters(){document.querySelectorAll('[data-count]').forEach(el=>{const t=parseInt(el.dataset.count),d=1500;const s=t/(d/16);let c=0;const ti=setInterval(()=>{c+=s;if(c>=t){c=t;clearInterval(ti);}el.textContent=Math.floor(c).toLocaleString('id-ID');},16);});}
+setTimeout(animateCounters,300);
+
+/* MODAL */
+function openModal(id){new bootstrap.Modal(document.getElementById(id)).show();}
+
+/* TOAST */
+function showToast(msg,type='success'){
+  const ex=document.getElementById('sToast');if(ex)ex.remove();
+  const t=document.createElement('div');t.id='sToast';
+  const bg=type==='success'?'var(--green)':'var(--rose)';
+  t.style.cssText=`position:fixed;bottom:80px;left:50%;transform:translateX(-50%);background:${bg};color:#fff;padding:11px 22px;border-radius:12px;font-size:.84rem;font-weight:700;font-family:'Plus Jakarta Sans',sans-serif;box-shadow:0 4px 20px rgba(0,0,0,.15);z-index:9999;display:flex;align-items:center;gap:8px;animation:tIn .3s ease;white-space:nowrap;`;
+  t.innerHTML=`<i class="bi ${type==='success'?'bi-check-circle-fill':'bi-x-circle-fill'}"></i>${msg}`;
+  document.body.appendChild(t);
+  const s=document.createElement('style');if(!document.getElementById('tStyle')){s.id='tStyle';s.textContent='@keyframes tIn{from{opacity:0;transform:translateX(-50%) translateY(12px);}to{opacity:1;transform:translateX(-50%) translateY(0);}}';document.head.appendChild(s);}
+  setTimeout(()=>{t.style.opacity='0';t.style.transform='translateX(-50%) translateY(12px)';t.style.transition='all .3s';setTimeout(()=>t.remove(),300);},2800);
+}
+
+/* ROLE TOGGLE */
+function setRole(r){
+  document.getElementById('adminView').style.display=r==='admin'?'block':'none';
+  document.getElementById('studentView').style.display=r==='student'?'block':'none';
+  document.getElementById('btnAdmin').classList.toggle('active',r==='admin');
+  document.getElementById('btnStudent').classList.toggle('active',r==='student');
+}
+
+/* ============================================================
+   ADMIN DATA
+============================================================ */
+const avColors=['linear-gradient(135deg,#1a56db,#4f83f0)','linear-gradient(135deg,#0d9488,#2dd4bf)','linear-gradient(135deg,#7c3aed,#a78bfa)','linear-gradient(135deg,#f59e0b,#fbbf24)','linear-gradient(135deg,#e11d48,#fb7185)','linear-gradient(135deg,#16a34a,#4ade80)','linear-gradient(135deg,#ea580c,#fb923c)','linear-gradient(135deg,#4338ca,#818cf8)'];
+
+const krsSubmissions=[
+  {id:1,nim:'22101001',nama:'Budi Santoso',initials:'BS',prodi:'Teknik Informatika',semester:'Sem 5',mk:['Algoritma & Pemrog.','Basis Data Lanjut','RPL','Jaringan Komputer','Metode Penelitian'],sks:20,status:'pending',tgl:'05 Jun 2026 · 09:14',dosenWali:'Dr. Rina W.',catatan:'Mohon review MK pilihan saya, pak.'},
+  {id:2,nim:'22101002',nama:'Siti Rahayu',initials:'SR',prodi:'Sistem Informasi',semester:'Sem 5',mk:['Analisis Sistem','Manajemen SI','Basis Data','Pemodelan Proses'],sks:18,status:'pending',tgl:'05 Jun 2026 · 08:42',dosenWali:'Dr. Maya S.',catatan:''},
+  {id:3,nim:'22101003',nama:'Rizki Pratama',initials:'RP',prodi:'Teknik Informatika',semester:'Sem 3',mk:['Pemrograman OOP','Struktur Data','Matematika Diskrit'],sks:16,status:'approved',tgl:'04 Jun 2026 · 14:22',dosenWali:'Dr. Budi S.',catatan:''},
+  {id:4,nim:'22101004',nama:'Dewi Kartika',initials:'DK',prodi:'Manajemen Bisnis',semester:'Sem 5',mk:['Manajemen Keuangan','Pemasaran Digital','Kewirausahaan','Manajemen SDM'],sks:18,status:'approved',tgl:'04 Jun 2026 · 11:10',dosenWali:'Prof. Hendra K.',catatan:''},
+  {id:5,nim:'22101005',nama:'Ahmad Fauzi',initials:'AF',prodi:'Teknik Informatika',semester:'Sem 7',mk:['Skripsi','Kerja Praktek','Seminar Hasil'],sks:10,status:'rejected',tgl:'04 Jun 2026 · 09:30',dosenWali:'Dr. Rina W.',catatan:'Prasyarat belum terpenuhi.'},
+  {id:6,nim:'22101006',nama:'Nurul Aini',initials:'NA',prodi:'Ilmu Hukum',semester:'Sem 5',mk:['Hukum Pidana','Hukum Perdata','Hukum Acara','Hukum Tata Negara','Kriminologi'],sks:22,status:'pending',tgl:'05 Jun 2026 · 07:55',dosenWali:'Dr. Sari D.',catatan:'Apakah saya bisa ambil 22 SKS bu?'},
+  {id:7,nim:'22101007',nama:'Yoga Pratama',initials:'YP',prodi:'Teknik Elektro',semester:'Sem 3',mk:['Rangkaian Listrik','Elektronika Dasar','Matematika Teknik'],sks:16,status:'revision',tgl:'03 Jun 2026 · 16:40',dosenWali:'Ir. Baskoro A.',catatan:''},
+  {id:8,nim:'22101008',nama:'Linda Susanti',initials:'LS',prodi:'Teknik Informatika',semester:'Sem 5',mk:['Keamanan Siber','Machine Learning','Mobile Computing','RPL','Basis Data Lanjut'],sks:24,status:'approved',tgl:'03 Jun 2026 · 13:22',dosenWali:'Dr. Budi S.',catatan:''},
+];
+
+const statusMeta={
+  pending:{label:'Menunggu',cls:'bp-amber',icon:'bi-hourglass-split',cardCls:'ac-pending'},
+  approved:{label:'Disetujui',cls:'bp-green',icon:'bi-check-circle-fill',cardCls:'ac-approved'},
+  rejected:{label:'Ditolak',cls:'bp-rose',icon:'bi-x-circle-fill',cardCls:'ac-rejected'},
+  revision:{label:'Perlu Revisi',cls:'bp-purple',icon:'bi-arrow-counterclockwise',cardCls:'ac-pending'},
+};
+
+let currentTab='all';
+function renderApproval(list){
+  const grid=document.getElementById('approvalGrid');
+  grid.innerHTML='';
+  const filtered=currentTab==='all'?list:list.filter(k=>k.status===currentTab);
+  filtered.forEach((k,i)=>{
+    const sm=statusMeta[k.status];
+    const col=document.createElement('div');
+    col.className='col-12 col-md-6 col-lg-4';
+    col.setAttribute('data-aos','fade-up');
+    col.setAttribute('data-aos-delay',String((i%3)*60));
+    const isPending=k.status==='pending';
+    col.innerHTML=`
+      <div class="approval-card ${sm.cardCls}">
+        <div class="ac-header">
+          <div class="ac-avatar" style="background:${avColors[i%avColors.length]};">${k.initials}</div>
+          <div style="flex:1;min-width:0;">
+            <div class="ac-name">${k.nama}</div>
+            <div style="display:flex;align-items:center;gap:5px;flex-wrap:wrap;">
+              <span class="ac-nim">${k.nim}</span>
+              <span class="bp ${sm.cls}"><i class="bi ${sm.icon}"></i>${sm.label}</span>
+            </div>
+          </div>
+        </div>
+        <div style="font-size:.72rem;color:var(--text-muted);margin-bottom:8px;"><i class="bi bi-building me-1"></i>${k.prodi} · ${k.semester}</div>
+        <div class="ac-info">
+          <div class="ac-info-item"><span class="ac-info-num" style="color:var(--primary);">${k.sks}</span><span class="ac-info-lbl">SKS</span></div>
+          <div class="ac-info-item"><span class="ac-info-num" style="color:var(--teal);">${k.mk.length}</span><span class="ac-info-lbl">Mata Kuliah</span></div>
+          <div class="ac-info-item"><span class="ac-info-num" style="color:var(--purple);">${k.dosenWali.split('.')[0]}.</span><span class="ac-info-lbl">Dosen Wali</span></div>
+        </div>
+        <div class="ac-mk-list">
+          ${k.mk.slice(0,3).map(m=>`<span class="ac-mk-chip">${m}</span>`).join('')}
+          ${k.mk.length>3?`<span class="ac-mk-chip" style="background:var(--soft-bg);color:var(--text-muted);">+${k.mk.length-3} lagi</span>`:''}
+        </div>
+        ${k.catatan?`<div style="background:rgba(245,158,11,.08);border:1px solid rgba(245,158,11,.2);border-radius:8px;padding:8px 10px;font-size:.72rem;color:#92400e;margin-bottom:8px;"><i class="bi bi-chat-left-text me-1"></i>${k.catatan}</div>`:''}
+        <div class="ac-footer">
+          <div class="ac-date"><i class="bi bi-clock me-1"></i>${k.tgl}</div>
+          <div class="ac-actions">
+            <button class="btn-detail" onclick="showApprovalDetail(${k.id})"><i class="bi bi-eye"></i> Detail</button>
+            ${isPending?`<button class="btn-reject" onclick="rejectKRS(${k.id},this)"><i class="bi bi-x-lg"></i></button><button class="btn-approve" onclick="approveKRS(${k.id},this)"><i class="bi bi-check-lg"></i> Setujui</button>`:''}
+          </div>
+        </div>
+      </div>`;
+    grid.appendChild(col);
+  });
+  AOS.refresh();
+}
+
+renderApproval(krsSubmissions);
+
+function filterKRSTab(tab,btn){
+  currentTab=tab;
+  document.querySelectorAll('.krs-tab').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+  renderApproval(krsSubmissions);
+}
+
+function filterAdmin(){
+  const q=document.getElementById('adminSearch').value.toLowerCase();
+  const prodi=document.getElementById('adminFilterProdi').value;
+  const sem=document.getElementById('adminFilterSem').value;
+  const filtered=krsSubmissions.filter(k=>{
+    const mQ=!q||(k.nama.toLowerCase().includes(q)||k.nim.includes(q));
+    const mP=!prodi||k.prodi===prodi;
+    const mS=!sem||k.semester===sem.replace('Semester ','Sem ');
+    return mQ&&mP&&mS;
+  });
+  const grid=document.getElementById('approvalGrid');
+  grid.innerHTML='';
+  filtered.forEach((k,i)=>{
+    const sm=statusMeta[k.status];
+    const isPending=k.status==='pending';
+    const col=document.createElement('div');col.className='col-12 col-md-6 col-lg-4';
+    col.innerHTML=`<div class="approval-card ${sm.cardCls}"><div class="ac-header"><div class="ac-avatar" style="background:${avColors[i%avColors.length]};">${k.initials}</div><div><div class="ac-name">${k.nama}</div><span class="ac-nim">${k.nim}</span></div></div><div style="font-size:.72rem;color:var(--text-muted);margin-bottom:8px;">${k.prodi} · ${k.semester}</div><div class="ac-info"><div class="ac-info-item"><span class="ac-info-num" style="color:var(--primary);">${k.sks}</span><span class="ac-info-lbl">SKS</span></div><div class="ac-info-item"><span class="ac-info-num" style="color:var(--teal);">${k.mk.length}</span><span class="ac-info-lbl">MK</span></div><div class="ac-info-item"><span class="ac-info-num" style="font-size:.68rem;color:var(--purple);">${k.status}</span><span class="ac-info-lbl">Status</span></div></div><div class="ac-footer"><div class="ac-date">${k.tgl}</div><div class="ac-actions"><button class="btn-detail" onclick="showApprovalDetail(${k.id})"><i class="bi bi-eye"></i></button>${isPending?`<button class="btn-approve" onclick="approveKRS(${k.id},this)"><i class="bi bi-check-lg"></i> Setujui</button>`:''}</div></div></div>`;
+    grid.appendChild(col);
+  });
+}
+
+function approveKRS(id,btn){
+  const card=btn.closest('.approval-card');
+  card.style.opacity='.5';setTimeout(()=>{card.style.opacity='1';card.querySelector('.ac-footer .ac-actions').innerHTML='<span class="bp bp-green"><i class="bi bi-check-circle-fill"></i>Disetujui</span>';card.classList.remove('ac-pending');card.classList.add('ac-approved');},400);
+  showToast('KRS berhasil disetujui!');
+}
+function rejectKRS(id,btn){
+  const card=btn.closest('.approval-card');
+  card.style.opacity='.5';setTimeout(()=>{card.style.opacity='1';card.querySelector('.ac-footer .ac-actions').innerHTML='<span class="bp bp-rose"><i class="bi bi-x-circle-fill"></i>Ditolak</span>';card.classList.remove('ac-pending');card.classList.add('ac-rejected');},400);
+  showToast('KRS ditolak.','error');
+}
+
+function showApprovalDetail(id){
+  const k=krsSubmissions.find(x=>x.id===id);
+  if(!k)return;
+  const sm=statusMeta[k.status];
+  document.getElementById('approvalModalTitle').textContent=`KRS ${k.nama} — ${k.semester}`;
+  document.getElementById('approvalModalBody').innerHTML=`
+    <div style="display:flex;align-items:center;gap:12px;margin-bottom:16px;">
+      <div style="width:46px;height:46px;border-radius:13px;background:${avColors[id%avColors.length]};display:flex;align-items:center;justify-content:center;font-size:.85rem;font-weight:800;color:#fff;">${k.initials}</div>
+      <div><div style="font-weight:800;font-size:.9rem;color:var(--text-dark);">${k.nama}</div><div style="font-size:.72rem;color:var(--text-muted);">${k.nim} · ${k.prodi} · ${k.semester}</div></div>
+      <span class="bp ${sm.cls} ms-auto"><i class="bi ${sm.icon}"></i>${sm.label}</span>
+    </div>
+    <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:16px;">
+      <div style="text-align:center;background:var(--soft-bg);border-radius:10px;padding:10px;"><span style="font-family:'Playfair Display',serif;font-size:1.1rem;font-weight:800;color:var(--primary);display:block;">${k.sks}</span><span style="font-size:.62rem;color:var(--text-muted);">Total SKS</span></div>
+      <div style="text-align:center;background:var(--soft-bg);border-radius:10px;padding:10px;"><span style="font-family:'Playfair Display',serif;font-size:1.1rem;font-weight:800;color:var(--teal);display:block;">${k.mk.length}</span><span style="font-size:.62rem;color:var(--text-muted);">Mata Kuliah</span></div>
+      <div style="text-align:center;background:var(--soft-bg);border-radius:10px;padding:10px;"><span style="font-family:'Playfair Display',serif;font-size:1.1rem;font-weight:800;color:var(--green);display:block;">3.52</span><span style="font-size:.62rem;color:var(--text-muted);">IPK</span></div>
+      <div style="text-align:center;background:var(--soft-bg);border-radius:10px;padding:10px;"><span style="font-family:'Playfair Display',serif;font-size:1.1rem;font-weight:800;color:var(--purple);display:block;">86</span><span style="font-size:.62rem;color:var(--text-muted);">SKS Lulus</span></div>
+    </div>
+    <div style="font-size:.78rem;font-weight:700;color:var(--text-dark);margin-bottom:8px;">Daftar Mata Kuliah:</div>
+    <table style="width:100%;border-collapse:separate;border-spacing:0;font-size:.8rem;">
+      <thead><tr style="background:var(--soft-bg);">${['No','Mata Kuliah','SKS','Jadwal','Status'].map(h=>`<th style="padding:8px 10px;font-weight:700;border-bottom:2px solid var(--border);">${h}</th>`).join('')}</tr></thead>
+      <tbody>${k.mk.map((m,i)=>`<tr><td style="padding:8px 10px;border-bottom:1px solid rgba(26,86,219,.05);">${i+1}</td><td style="padding:8px 10px;border-bottom:1px solid rgba(26,86,219,.05);font-weight:600;">${m}</td><td style="padding:8px 10px;border-bottom:1px solid rgba(26,86,219,.05);">3 SKS</td><td style="padding:8px 10px;border-bottom:1px solid rgba(26,86,219,.05);font-size:.68rem;">Senin, 07.00</td><td style="padding:8px 10px;border-bottom:1px solid rgba(26,86,219,.05);"><span class="bp bp-green" style="font-size:.62rem;">OK</span></td></tr>`).join('')}</tbody>
+    </table>
+    ${k.catatan?`<div style="margin-top:14px;background:var(--accent-light);border-radius:10px;padding:12px 14px;"><div style="font-size:.72rem;font-weight:700;color:#b45309;margin-bottom:3px;"><i class="bi bi-chat-left-text-fill me-1"></i>Catatan Mahasiswa</div><div style="font-size:.78rem;color:#92400e;">${k.catatan}</div></div>`:''}
+    <div style="margin-top:12px;"><label style="font-size:.78rem;font-weight:700;color:var(--text-dark);display:block;margin-bottom:5px;">Catatan untuk Mahasiswa (opsional):</label><textarea class="form-ctrl" rows="2" placeholder="Tulis catatan atau alasan keputusan Anda..."></textarea></div>`;
+  openModal('modalApproval');
+}
+
+/* ============================================================
+   STUDENT KRS FORM
+============================================================ */
+const mkData=[
+  {kode:'TI501',nama:'Algoritma & Pemrograman',sks:3,jenis:'Wajib',dosen:'Dr. Budi S.',jadwal:'Senin 07:00',hari:'Sen',time:'07:00',ruang:'R.304',slot:'A',warna:'#1a56db',status:'available'},
+  {kode:'TI502',nama:'Basis Data Lanjut',sks:3,jenis:'Wajib',dosen:'Dr. Rina W.',jadwal:'Selasa 10:20',hari:'Sel',time:'10:20',ruang:'Lab TI',slot:'B',warna:'#0d9488',status:'available'},
+  {kode:'TI503',nama:'Rekayasa Perangkat Lunak',sks:3,jenis:'Wajib',dosen:'Drs. Hendra',jadwal:'Rabu 08:40',hari:'Rab',time:'08:40',ruang:'R.205',slot:'C',warna:'#7c3aed',status:'available'},
+  {kode:'TI504',nama:'Jaringan Komputer',sks:2,jenis:'Wajib',dosen:'Ir. Surya P.',jadwal:'Kamis 13:00',hari:'Kam',time:'13:00',ruang:'Lab Jaringan',slot:'A',warna:'#16a34a',status:'available'},
+  {kode:'TI505',nama:'Metode Penelitian',sks:2,jenis:'Wajib',dosen:'Prof. Agus M.',jadwal:'Jumat 08:40',hari:'Jum',time:'08:40',ruang:'R.101',slot:'B',warna:'#f59e0b',status:'available'},
+  {kode:'TI506',nama:'Keamanan Siber',sks:3,jenis:'Pilihan',dosen:'Dr. Andi K.',jadwal:'Selasa 07:00',hari:'Sel',time:'07:00',ruang:'Lab TI',slot:'A',warna:'#e11d48',status:'available'},
+  {kode:'TI507',nama:'Machine Learning',sks:3,jenis:'Pilihan',dosen:'Dr. Fajar N.',jadwal:'Rabu 13:00',hari:'Rab',time:'13:00',ruang:'Lab AI',slot:'C',warna:'#4338ca',status:'available'},
+  {kode:'TI508',nama:'Mobile Computing',sks:3,jenis:'Pilihan',dosen:'M. Saleh P.',jadwal:'Kamis 10:20',hari:'Kam',time:'10:20',ruang:'Lab Mobile',slot:'B',warna:'#ea580c',status:'available'},
+  {kode:'TI509',nama:'Cloud Computing',sks:3,jenis:'Pilihan',dosen:'Dr. Budi S.',jadwal:'Senin 13:00',hari:'Sen',time:'13:00',ruang:'R.304',slot:'C',warna:'#0284c7',status:'available'},
+];
+
+let selectedMKs=[];
+const MAX_SKS=24;
+
+function renderCatalog(list){
+  const grid=document.getElementById('mkCatalogGrid');
+  grid.innerHTML='';
+  list.forEach(mk=>{
+    const isSelected=selectedMKs.some(s=>s.kode===mk.kode);
+    const isConflict=checkConflict(mk)&&!isSelected;
+    const div=document.createElement('div');
+    div.className=`mk-card${isSelected?' selected':''}${isConflict?' conflict':''}`;
+    div.onclick=()=>toggleMK(mk);
+    div.innerHTML=`
+      <span class="mk-code">${mk.kode}</span>
+      <div class="mk-name">${mk.nama}</div>
+      <div class="mk-meta"><i class="bi bi-person-fill me-1"></i>${mk.dosen}</div>
+      <div class="mk-tags">
+        <span class="mk-sks">${mk.sks} SKS</span>
+        <span class="mk-type" style="background:${mk.jenis==='Wajib'?'var(--primary-light)':'var(--teal-light)'};color:${mk.jenis==='Wajib'?'var(--primary)':'var(--teal)'};">${mk.jenis}</span>
+        <span class="mk-schedule-badge"><i class="bi bi-clock me-1"></i>${mk.jadwal}</span>
+        <span class="mk-slot" style="color:var(--text-muted);font-size:.6rem;">Ruang: ${mk.ruang}</span>
+      </div>
+      ${isConflict?'<div style="font-size:.64rem;color:var(--rose);margin-top:5px;font-weight:600;"><i class="bi bi-exclamation-triangle-fill me-1"></i>Konflik jadwal</div>':''}
+    `;
+    grid.appendChild(div);
+  });
+}
+renderCatalog(mkData);
+
+function checkConflict(mk){
+  return selectedMKs.some(s=>s.hari===mk.hari&&s.time===mk.time&&s.kode!==mk.kode);
+}
+
+function toggleMK(mk){
+  const idx=selectedMKs.findIndex(s=>s.kode===mk.kode);
+  const totalSKS=selectedMKs.reduce((a,b)=>a+b.sks,0);
+  if(idx>=0){
+    selectedMKs.splice(idx,1);
+  } else {
+    if(totalSKS+mk.sks>MAX_SKS){showToast(`Batas maksimum ${MAX_SKS} SKS sudah tercapai!`,'error');return;}
+    const conflict=checkConflict(mk);
+    if(conflict){const c=selectedMKs.find(s=>s.hari===mk.hari&&s.time===mk.time);showConflictAlert(`${mk.nama} bentrok jadwal dengan ${c.nama} (${mk.jadwal}). Salah satu tidak dapat dipilih bersamaan.`);return;}
+    selectedMKs.push(mk);
+  }
+  updateAll();
+}
+
+function showConflictAlert(msg){
+  const el=document.getElementById('conflictAlert');
+  document.getElementById('conflictText').textContent=msg;
+  el.style.display='flex';
+  setTimeout(()=>{el.style.display='none';},5000);
+}
+
+function updateAll(){
+  const totalSKS=selectedMKs.reduce((a,b)=>a+b.sks,0);
+  const pct=Math.min(100,(totalSKS/MAX_SKS)*100);
+  const col=totalSKS>=MAX_SKS?'var(--rose)':totalSKS>=20?'var(--accent)':'linear-gradient(90deg,var(--primary),var(--primary-mid))';
+  document.getElementById('sksFill').style.width=pct+'%';
+  document.getElementById('sksFill').style.background=col;
+  document.getElementById('currentSKS').textContent=totalSKS;
+  document.getElementById('currentSKS').style.color=totalSKS>=MAX_SKS?'var(--rose)':totalSKS>=20?'#b45309':'var(--primary)';
+  document.getElementById('segSelected').textContent=totalSKS+' SKS';
+  document.getElementById('segRemaining').textContent=(MAX_SKS-totalSKS)+' SKS';
+  document.getElementById('footerSKS').textContent=totalSKS;
+  document.getElementById('footerMK').textContent=selectedMKs.length;
+  document.getElementById('footerRemaining').textContent=MAX_SKS-totalSKS;
+  document.getElementById('selectedCount2').textContent=selectedMKs.length+' MK';
+  document.getElementById('btnSubmitKRS').disabled=selectedMKs.length===0;
+  renderSelectedTable();
+  renderWeeklySchedule();
+  renderCatalog(mkData);
+}
+
+function renderSelectedTable(){
+  const tbody=document.getElementById('selectedTableBody');
+  if(selectedMKs.length===0){tbody.innerHTML=`<tr id="emptyRow"><td colspan="4" style="text-align:center;padding:24px;color:var(--text-muted);font-size:.78rem;"><i class="bi bi-journal-x" style="font-size:24px;display:block;margin-bottom:8px;opacity:.4;"></i>Belum ada mata kuliah dipilih</td></tr>`;return;}
+  tbody.innerHTML='';
+  selectedMKs.forEach(mk=>{
+    const tr=document.createElement('tr');
+    tr.innerHTML=`
+      <td><div style="font-weight:700;font-size:.8rem;color:var(--text-dark);margin-bottom:1px;">${mk.nama}</div><div style="font-size:.65rem;font-family:monospace;color:var(--primary);">${mk.kode}</div></td>
+      <td style="text-align:center;font-family:'Playfair Display',serif;font-weight:800;color:var(--primary);">${mk.sks}</td>
+      <td style="font-size:.68rem;color:var(--text-muted);white-space:nowrap;">${mk.jadwal}</td>
+      <td><button onclick="toggleMK(mkData.find(m=>m.kode==='${mk.kode}'))" style="background:none;border:none;color:var(--rose);cursor:pointer;font-size:14px;transition:var(--transition);" title="Hapus"><i class="bi bi-trash"></i></button></td>`;
+    tbody.appendChild(tr);
+  });
+  const total=selectedMKs.reduce((a,b)=>a+b.sks,0);
+  const tfoot=document.createElement('tr');
+  tfoot.style.borderTop='2px solid var(--border)';
+  tfoot.innerHTML=`<td style="font-weight:800;font-size:.8rem;padding:10px 12px;">Total</td><td style="text-align:center;font-family:'Playfair Display',serif;font-weight:800;color:var(--primary);padding:10px 12px;">${total}</td><td colspan="2"></td>`;
+  tbody.appendChild(tfoot);
+}
+
+function renderWeeklySchedule(){
+  const ws=document.getElementById('weeklySchedule');
+  if(selectedMKs.length===0){ws.innerHTML='<div style="font-size:.75rem;color:var(--text-muted);text-align:center;padding:16px;">Pilih mata kuliah untuk melihat jadwal</div>';return;}
+  const days=['Sen','Sel','Rab','Kam','Jum'];
+  ws.innerHTML='<div style="display:flex;flex-direction:column;gap:8px;">';
+  days.forEach(d=>{
+    const mks=selectedMKs.filter(m=>m.hari===d);
+    if(mks.length>0){
+      ws.innerHTML+=`<div style="display:flex;align-items:center;gap:8px;"><div style="width:32px;font-size:.68rem;font-weight:700;color:var(--text-muted);flex-shrink:0;">${d}</div>${mks.map(m=>`<div style="flex:1;background:${m.warna};border-radius:7px;padding:5px 8px;"><div style="font-size:.65rem;font-weight:700;color:rgba(255,255,255,.9);line-height:1.2;">${m.nama.length>20?m.nama.slice(0,20)+'…':m.nama}</div><div style="font-size:.58rem;color:rgba(255,255,255,.7);">${m.time} · ${m.ruang}</div></div>`).join('')}</div>`;
+    }
+  });
+  ws.innerHTML+='</div>';
+}
+
+function filterCatalog(q){
+  if(!q){renderCatalog(mkData);return;}
+  const f=mkData.filter(m=>m.nama.toLowerCase().includes(q.toLowerCase())||m.kode.toLowerCase().includes(q.toLowerCase()));
+  renderCatalog(f);
+}
+
+function saveDraft(){showToast('Draft KRS tersimpan!');}
+
+function submitKRS(){
+  if(selectedMKs.length===0)return;
+  const total=selectedMKs.reduce((a,b)=>a+b.sks,0);
+  document.getElementById('successSummary').textContent=`${selectedMKs.length} Mata Kuliah · ${total} SKS`;
+  openModal('modalSuccess');
+}
+
+/* SCROLL TOP */
+window.addEventListener('scroll',()=>document.getElementById('scrollTop').classList.toggle('visible',window.scrollY>200));
+</script>
+</body>
+</html>

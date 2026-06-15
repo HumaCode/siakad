@@ -93,6 +93,9 @@ Route::middleware('auth')->group(function () {
     Route::post('/dosen/staf', [\App\Http\Controllers\MainMenu\DosenController::class, 'storeStaf'])->name('dosen.staf.store');
     Route::put('/dosen/staf/{id}', [\App\Http\Controllers\MainMenu\DosenController::class, 'updateStaf'])->name('dosen.staf.update');
     Route::delete('/dosen/staf/{id}', [\App\Http\Controllers\MainMenu\DosenController::class, 'destroyStaf'])->name('dosen.staf.destroy');
+
+    // KRS Module
+    Route::get('/krs-khs/pengajuan-krs', [\App\Http\Controllers\MainMenu\KrsController::class, 'index'])->name('krs.index');
 });
 
 require __DIR__.'/auth.php';
