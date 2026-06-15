@@ -1,4 +1,4 @@
-import React, { useState, useMemo } from 'react';
+import React, { useState, useMemo, useEffect } from 'react';
 
 interface SubmissionItem {
     id: number;
@@ -43,6 +43,12 @@ export default function AdminView({
     const [prodiFilter, setProdiFilter] = useState('');
     const [semesterFilter, setSemesterFilter] = useState('');
     const [currentTab, setCurrentTab] = useState<'all' | 'pending' | 'approved' | 'rejected' | 'revision'>('all');
+    const [visibleLimit, setVisibleLimit] = useState(6);
+
+    // Reset limit when filters change
+    useEffect(() => {
+        setVisibleLimit(6);
+    }, [searchQuery, prodiFilter, semesterFilter, currentTab]);
 
     // Filtered data
     const filteredSubmissions = useMemo(() => {
@@ -177,7 +183,7 @@ export default function AdminView({
                         </div>
                     </div>
                 ) : (
-                    filteredSubmissions.map((item, index) => {
+                    filteredSubmissions.slice(0, visibleLimit).map((item, index) => {
                         const sm = statusMeta[item.status] || statusMeta.pending;
                         const isPending = item.status === 'pending';
                         const cardBg = avColors[item.id % avColors.length];
@@ -261,11 +267,13 @@ export default function AdminView({
             </div>
 
             {/* Load more */}
-            <div style={{ textAlign: 'center', padding: '24px 0' }} data-aos="fade-up">
-                <button className="btn-outline">
-                    <i className="bi bi-arrow-clockwise"></i> Muat Lebih Banyak
-                </button>
-            </div>
+            {filteredSubmissions.length > visibleLimit && (
+                <div style={{ textAlign: 'center', padding: '24px 0' }} data-aos="fade-up">
+                    <button className="btn-outline cursor-pointer" onClick={() => setVisibleLimit(prev => prev + 6)}>
+                        <i className="bi bi-arrow-clockwise"></i> Muat Lebih Banyak
+                    </button>
+                </div>
+            )}
         </div>
     );
 }
