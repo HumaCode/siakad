@@ -202,7 +202,8 @@ test('authenticated user can create a new staff member', function () {
             'nama' => 'Staf Baru IT',
             'email' => 'stafit@siakad.ac.id',
             'role' => 'admin',
-            'password' => 'password123'
+            'password' => 'password123',
+            'password_confirmation' => 'password123'
         ]);
 
     $response->assertSessionHasNoErrors();
@@ -235,7 +236,8 @@ test('authenticated user can update an existing staff member', function () {
             'nama' => 'Staf IT Updated',
             'email' => 'itupdated@siakad.ac.id',
             'role' => 'keuangan',
-            'password' => 'newpassword123'
+            'password' => 'newpassword123',
+            'password_confirmation' => 'newpassword123'
         ]);
 
     $response->assertSessionHasNoErrors();

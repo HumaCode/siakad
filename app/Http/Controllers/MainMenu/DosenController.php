@@ -74,7 +74,14 @@ class DosenController extends Controller
             }
             
             $nip = '199' . (abs(crc32($user->email)) % 9) . '01202022100' . (abs(crc32($user->id)) % 90 + 10);
-            $masaKerja = ((abs(crc32($user->email)) % 8) + 1) . ' tahun';
+            $createdAt = $user->created_at ?? now();
+            $years = (int) $createdAt->diffInYears(now());
+            if ($years < 1) {
+                $months = (int) $createdAt->diffInMonths(now());
+                $masaKerja = $months > 0 ? $months . ' bulan' : 'Kurang dari 1 bulan';
+            } else {
+                $masaKerja = $years . ' tahun';
+            }
             $firstRole = $user->roles->first()?->name ?: 'admin';
 
             return [

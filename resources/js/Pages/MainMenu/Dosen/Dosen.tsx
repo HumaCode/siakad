@@ -14,6 +14,7 @@ import StafTable from './Partials/StafTable';
 import DosenDetailDrawer from './Partials/DosenDetailDrawer';
 import DosenFormModal from './Partials/DosenFormModal';
 import StafFormModal from './Partials/StafFormModal';
+import StafDetailDrawer from './Partials/StafDetailDrawer';
 import DosenImportModal from './Partials/DosenImportModal';
 import Toast, { useToast } from '@/Components/Toast';
 import ConfirmationModal from '@/Components/ConfirmationModal';
@@ -82,6 +83,8 @@ export default function Dosen({ dosens, stats, all_prodis, stafList }: any) {
     const [isConfirmDeleteStafOpen, setIsConfirmDeleteStafOpen] = useState(false);
     const [stafToDelete, setStafToDelete] = useState<any | null>(null);
     const [isDeletingStaf, setIsDeletingStaf] = useState(false);
+    const [isStafDetailOpen, setIsStafDetailOpen] = useState(false);
+    const [detailedStaf, setDetailedStaf] = useState<any | null>(null);
 
     // Toast
     const { toast, triggerToast, clearToast } = useToast();
@@ -198,6 +201,11 @@ export default function Dosen({ dosens, stats, all_prodis, stafList }: any) {
         });
     };
 
+    const handleOpenStafDetail = (staf: any) => {
+        setDetailedStaf(staf);
+        setIsStafDetailOpen(true);
+    };
+
     const handleImportStart = () => {
         setIsImportOpen(false);
         triggerToast('Import data dosen berhasil dimulai', 'success');
@@ -256,7 +264,7 @@ export default function Dosen({ dosens, stats, all_prodis, stafList }: any) {
                     >
                         <i className="bi bi-people-fill"></i>
                         Staf Non-Dosen
-                        <span className="tab-count">8</span>
+                        <span className="tab-count">{stafList?.length ?? 8}</span>
                     </button>
                 </div>
 
@@ -382,6 +390,7 @@ export default function Dosen({ dosens, stats, all_prodis, stafList }: any) {
                             onAddClick={handleOpenAddStaf}
                             onEdit={handleOpenEditStaf}
                             onDelete={openDeleteStafConfirmation}
+                            onView={handleOpenStafDetail}
                         />
                     </div>
                 </div>
@@ -393,6 +402,14 @@ export default function Dosen({ dosens, stats, all_prodis, stafList }: any) {
                 onClose={() => setIsDetailOpen(false)}
                 dosen={detailedDosen}
                 onEdit={handleOpenEdit}
+            />
+
+            {/* STAF DETAIL DRAWER */}
+            <StafDetailDrawer
+                isOpen={isStafDetailOpen}
+                onClose={() => setIsStafDetailOpen(false)}
+                staf={detailedStaf}
+                onEdit={handleOpenEditStaf}
             />
 
             {/* FORM MODAL */}

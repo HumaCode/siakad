@@ -9,6 +9,7 @@ interface StafItem {
     jabatan: string;
     masaKerja: string;
     status: string;
+    foto_url?: string | null;
 }
 
 interface StafTableProps {
@@ -116,20 +117,35 @@ export default function StafTable({
                                     </td>
                                     <td>
                                         <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-                                            <div style={{
-                                                width: '34px',
-                                                height: '34px',
-                                                borderRadius: '9px',
-                                                background: avgColors[i % avgColors.length],
-                                                display: 'flex',
-                                                alignItems: 'center',
-                                                justifyContent: 'center',
-                                                fontSize: '.68rem',
-                                                fontWeight: 800,
-                                                color: '#fff'
-                                            }}>
-                                                {s.initials}
-                                            </div>
+                                            {s.foto_url ? (
+                                                <img
+                                                    src={s.foto_url}
+                                                    alt={s.nama}
+                                                    style={{
+                                                        width: '34px',
+                                                        height: '34px',
+                                                        borderRadius: '9px',
+                                                        objectFit: 'cover',
+                                                        flexShrink: 0
+                                                    }}
+                                                />
+                                            ) : (
+                                                <div style={{
+                                                    width: '34px',
+                                                    height: '34px',
+                                                    borderRadius: '9px',
+                                                    background: avgColors[i % avgColors.length],
+                                                    display: 'flex',
+                                                    alignItems: 'center',
+                                                    justifyContent: 'center',
+                                                    fontSize: '.68rem',
+                                                    fontWeight: 800,
+                                                    color: '#fff',
+                                                    flexShrink: 0
+                                                }}>
+                                                    {s.initials}
+                                                </div>
+                                            )}
                                             <div style={{ fontWeight: 700, fontSize: '.82rem' }}>
                                                 {s.nama}
                                             </div>

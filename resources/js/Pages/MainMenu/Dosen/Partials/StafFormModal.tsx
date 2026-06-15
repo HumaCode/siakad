@@ -24,6 +24,7 @@ export default function StafFormModal({
         password: string;
         password_confirmation: string;
         foto: File | null;
+        _method?: string;
     }>({
         nama: '',
         email: '',
@@ -31,6 +32,7 @@ export default function StafFormModal({
         password: '',
         password_confirmation: '',
         foto: null,
+        _method: undefined,
     });
 
     const [showPassword, setShowPassword]             = useState(false);
@@ -47,6 +49,7 @@ export default function StafFormModal({
                 password: '',
                 password_confirmation: '',
                 foto: null,
+                _method: 'PUT',
             });
             // Show existing photo if available
             setPreviewUrl(staf.foto_url || null);
@@ -90,7 +93,7 @@ export default function StafFormModal({
         };
 
         if (staf) {
-            put(`/dosen/staf/${staf.id}`, options);
+            post(`/dosen/staf/${staf.id}`, options);
         } else {
             post('/dosen/staf', options);
         }
