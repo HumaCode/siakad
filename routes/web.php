@@ -96,6 +96,11 @@ Route::middleware('auth')->group(function () {
 
     // KRS Module
     Route::get('/krs-khs/pengajuan-krs', [\App\Http\Controllers\MainMenu\KrsController::class, 'index'])->name('krs.index');
+    Route::post('/krs-khs/pengajuan-krs/submit', [\App\Http\Controllers\MainMenu\KrsController::class, 'submit'])->name('krs.submit');
+    Route::post('/krs-khs/pengajuan-krs/{krs}/approve', [\App\Http\Controllers\MainMenu\KrsController::class, 'approve'])->name('krs.approve');
+    Route::post('/krs-khs/pengajuan-krs/{krs}/reject', [\App\Http\Controllers\MainMenu\KrsController::class, 'reject'])->name('krs.reject');
+    Route::post('/krs-khs/pengajuan-krs/{krs}/revision', [\App\Http\Controllers\MainMenu\KrsController::class, 'revision'])->name('krs.revision');
+    Route::post('/krs-khs/pengajuan-krs/bulk-approve', [\App\Http\Controllers\MainMenu\KrsController::class, 'bulkApprove'])->name('krs.bulk-approve');
 });
 
 require __DIR__.'/auth.php';

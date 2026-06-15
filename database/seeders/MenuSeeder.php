@@ -30,7 +30,7 @@ class MenuSeeder extends Seeder
                 'main_menu_id' => null,
             ]
         );
-        $this->attachMenupermission($akademik, ['menu', 'read'], ['super_admin', 'admin', 'akademik', 'dosen', 'mahasiswa']);
+        $this->attachMenupermission($akademik, ['menu', 'read'], ['super_admin', 'admin', 'akademik', 'dosen']);
         $this->attachMenupermission($akademik, ['read'], ['dev']);
 
 

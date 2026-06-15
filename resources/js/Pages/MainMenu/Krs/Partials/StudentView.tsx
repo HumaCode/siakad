@@ -17,9 +17,16 @@ interface CourseItem {
 
 interface StudentViewProps {
     catalog: CourseItem[];
-    onSubmitKrs: (selectedCount: number, sksCount: number) => void;
+    onSubmitKrs: (selectedCount: number, sksCount: number, selectedCourseCodes: string[], studentNotes: string) => void;
     showToast: (msg: string, type?: 'success' | 'error') => void;
     submission: {
+        id: string | number;
+        nim: string;
+        nama: string;
+        initials: string;
+        foto_url?: string;
+        prodi: string;
+        semester: string;
         status: string;
         mk: string[];
         catatan?: string;
@@ -124,10 +131,16 @@ export default function StudentView({ catalog, onSubmitKrs, showToast, submissio
         <div id="studentView">
             {/* Student header info */}
             <div className="krs-student-header" data-aos="fade-down">
-                <div className="ksh-avatar">BS</div>
+                <div className="ksh-avatar" style={{ background: submission?.foto_url ? 'transparent' : 'var(--primary)', overflow: 'hidden', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                    {submission?.foto_url ? (
+                        <img src={submission.foto_url} alt={submission?.nama || 'Avatar'} style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
+                    ) : (
+                        submission?.initials || 'BS'
+                    )}
+                </div>
                 <div className="ksh-info">
-                    <div className="ksh-name">Budi Santoso</div>
-                    <div className="ksh-meta">NIM: 22101001 · Teknik Informatika · Angkatan 2022 · Semester 5</div>
+                    <div className="ksh-name">{submission?.nama || 'Budi Santoso'}</div>
+                    <div className="ksh-meta">NIM: {submission?.nim || '22101001'} · {submission?.prodi || 'Teknik Informatika'} · Angkatan 2022 · {submission?.semester || 'Semester 5'}</div>
                     <div style={{ marginTop: '5px', display: 'flex', gap: '6px', flexWrap: 'wrap' }}>
                         <span className="bp bp-green"><i className="bi bi-check-circle-fill me-1"></i>Status: Aktif</span>
                         <span className="bp bp-amber"><i className="bi bi-wallet2 me-1"></i>SPP: Lunas</span>
@@ -544,7 +557,7 @@ export default function StudentView({ catalog, onSubmitKrs, showToast, submissio
                     <button
                         className="btn-submit-krs"
                         id="btnSubmitKRS"
-                        onClick={() => onSubmitKrs(selectedMKs.length, totalSKS)}
+                        onClick={() => onSubmitKrs(selectedMKs.length, totalSKS, selectedMKs.map(mk => mk.kode), notes)}
                         disabled={selectedMKs.length === 0 || isReadOnly}
                     >
                         <i className="bi bi-send-fill"></i> Ajukan KRS ke Dosen Wali

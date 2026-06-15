@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout';
-import { Head } from '@inertiajs/react';
+import { Head, router, usePage } from '@inertiajs/react';
 import '@/../css/krs.css';
 
 // Partials
@@ -25,14 +25,20 @@ interface KrsProps {
         rata_rata_sks: number;
     };
     submissions: Array<{
-        id: number;
+        id: string | number;
         nim: string;
         nama: string;
         initials: string;
+        foto_url?: string;
         prodi: string;
+        fakultas: string;
+        angkatan: string | number;
+        statusAkademik: string;
         semester: string;
         mk: string[];
         sks: number;
+        ipk: string | number;
+        sksLulus: number;
         status: string;
         tgl: string;
         dosenWali: string;
@@ -67,11 +73,27 @@ const avColors = [
 
 export default function Krs({ stats, submissions, mkCatalog }: KrsProps) {
     const { toast, triggerToast } = useToast();
+    
+    // Auth context roles
+    const { auth } = usePage().props as any;
+    const userRoles = auth?.user?.roles || [];
+    const isDevOrAdmin = userRoles.includes('dev') || userRoles.includes('super_admin') || userRoles.includes('admin') || userRoles.includes('akademik');
+    const isStudentOnly = userRoles.includes('mahasiswa') && !isDevOrAdmin;
 
     // App states
-    const [activeRole, setActiveRole] = useState<'admin' | 'student'>('admin');
+    const [activeRole, setActiveRole] = useState<'admin' | 'student'>(isStudentOnly ? 'student' : 'admin');
     const [submissionsList, setSubmissionsList] = useState(submissions);
     const [statsState, setStatsState] = useState(stats);
+    const [processingId, setProcessingId] = useState<string | number | null>(null);
+
+    // Sync state with Inertia props
+    React.useEffect(() => {
+        setSubmissionsList(submissions);
+    }, [submissions]);
+
+    React.useEffect(() => {
+        setStatsState(stats);
+    }, [stats]);
 
     // Modal states
     const [selectedDetailSubmission, setSelectedDetailSubmission] = useState<typeof submissions[0] | null>(null);
@@ -81,88 +103,80 @@ export default function Krs({ stats, submissions, mkCatalog }: KrsProps) {
     const [isSuccessOpen, setIsSuccessOpen] = useState(false);
     const [successSummary, setSuccessSummary] = useState({ count: 0, sks: 0 });
 
+    // Sync selectedDetailSubmission when submissions list changes
+    React.useEffect(() => {
+        if (selectedDetailSubmission) {
+            const updated = submissionsList.find(s => s.id === selectedDetailSubmission.id);
+            if (updated) {
+                setSelectedDetailSubmission(updated);
+            }
+        }
+    }, [submissionsList]);
+
     // Toast show wrapper
     const handleShowToast = (msg: string, type: 'success' | 'error' = 'success') => {
         triggerToast(msg, type === 'success' ? 'success' : 'danger');
     };
 
     // Actions
-    const handleApprove = (id: number, catatan?: string) => {
-        setSubmissionsList(prev => 
-            prev.map(item => item.id === id ? { ...item, status: 'approved', catatan: catatan || item.catatan } : item)
-        );
-        // Recalculate stats
-        setStatsState(prev => {
-            const isPrevPending = submissionsList.find(s => s.id === id)?.status === 'pending';
-            if (isPrevPending) {
-                return {
-                    ...prev,
-                    krs_disetujui: prev.krs_disetujui + 1,
-                    menunggu_approval: Math.max(0, prev.menunggu_approval - 1)
-                };
+    const handleApprove = (id: string | number, catatan?: string) => {
+        setProcessingId(id);
+        router.post(`/krs-khs/pengajuan-krs/${id}/approve`, { catatan }, {
+            onSuccess: () => {
+                handleShowToast('KRS berhasil disetujui!', 'success');
+                setIsDetailOpen(false);
+            },
+            onError: () => {
+                handleShowToast('Gagal menyetujui KRS', 'error');
+            },
+            onFinish: () => {
+                setProcessingId(null);
             }
-            return prev;
         });
-
-        setIsDetailOpen(false);
-        handleShowToast('KRS berhasil disetujui!', 'success');
     };
 
-    const handleReject = (id: number, catatan?: string) => {
-        setSubmissionsList(prev => 
-            prev.map(item => item.id === id ? { ...item, status: 'rejected', catatan: catatan || item.catatan } : item)
-        );
-        // Recalculate stats
-        setStatsState(prev => {
-            const isPrevPending = submissionsList.find(s => s.id === id)?.status === 'pending';
-            if (isPrevPending) {
-                return {
-                    ...prev,
-                    krs_ditolak: prev.krs_ditolak + 1,
-                    menunggu_approval: Math.max(0, prev.menunggu_approval - 1)
-                };
+    const handleReject = (id: string | number, catatan?: string) => {
+        setProcessingId(id);
+        router.post(`/krs-khs/pengajuan-krs/${id}/reject`, { catatan }, {
+            onSuccess: () => {
+                handleShowToast('KRS ditolak. Mahasiswa akan diberi notifikasi.', 'error');
+                setIsDetailOpen(false);
+            },
+            onError: () => {
+                handleShowToast('Gagal menolak KRS', 'error');
+            },
+            onFinish: () => {
+                setProcessingId(null);
             }
-            return prev;
         });
-
-        setIsDetailOpen(false);
-        handleShowToast('KRS ditolak. Mahasiswa akan diberi notifikasi.', 'error');
     };
 
-    const handleRequestRevision = (id: number, catatan?: string) => {
-        setSubmissionsList(prev => 
-            prev.map(item => item.id === id ? { ...item, status: 'revision', catatan: catatan || item.catatan } : item)
-        );
-        // Recalculate stats
-        setStatsState(prev => {
-            const isPrevPending = submissionsList.find(s => s.id === id)?.status === 'pending';
-            if (isPrevPending) {
-                return {
-                    ...prev,
-                    menunggu_approval: Math.max(0, prev.menunggu_approval - 1)
-                };
+    const handleRequestRevision = (id: string | number, catatan?: string) => {
+        setProcessingId(id);
+        router.post(`/krs-khs/pengajuan-krs/${id}/revision`, { catatan }, {
+            onSuccess: () => {
+                triggerToast('Permintaan revisi KRS telah dikirim.', 'info');
+                setIsDetailOpen(false);
+            },
+            onError: () => {
+                handleShowToast('Gagal meminta revisi KRS', 'error');
+            },
+            onFinish: () => {
+                setProcessingId(null);
             }
-            return prev;
         });
-
-        setIsDetailOpen(false);
-        triggerToast('Permintaan revisi KRS telah dikirim.', 'info');
     };
 
     const handleBulkApprove = () => {
-        setSubmissionsList(prev => 
-            prev.map(item => item.status === 'pending' ? { ...item, status: 'approved' } : item)
-        );
-        
-        const pendingCount = submissionsList.filter(s => s.status === 'pending').length;
-        setStatsState(prev => ({
-            ...prev,
-            krs_disetujui: prev.krs_disetujui + pendingCount,
-            menunggu_approval: Math.max(0, prev.menunggu_approval - pendingCount)
-        }));
-
-        setIsBulkApproveOpen(false);
-        handleShowToast(`${pendingCount} KRS berhasil disetujui!`, 'success');
+        router.post(`/krs-khs/pengajuan-krs/bulk-approve`, {}, {
+            onSuccess: () => {
+                handleShowToast('Semua pending KRS berhasil disetujui!', 'success');
+                setIsBulkApproveOpen(false);
+            },
+            onError: () => {
+                handleShowToast('Gagal menyetujui massal KRS', 'error');
+            }
+        });
     };
 
     const handleSaveSettings = () => {
@@ -170,18 +184,19 @@ export default function Krs({ stats, submissions, mkCatalog }: KrsProps) {
         handleShowToast('Pengaturan KRS berhasil disimpan', 'success');
     };
 
-    const handleStudentSubmitKrs = (courseCount: number, sksCount: number) => {
-        setSuccessSummary({ count: courseCount, sks: sksCount });
-        setIsSuccessOpen(true);
-        // Update Budi Santoso's status to pending and update SKS
-        setSubmissionsList(prev => 
-            prev.map(item => item.nim === '22101001' ? { 
-                ...item, 
-                status: 'pending', 
-                sks: sksCount,
-                catatan: '' // Clear warning notes since student resubmitted
-            } : item)
-        );
+    const handleStudentSubmitKrs = (courseCount: number, sksCount: number, selectedCourseCodes: string[], studentNotes: string) => {
+        router.post(`/krs-khs/pengajuan-krs/submit`, {
+            course_codes: selectedCourseCodes,
+            notes: studentNotes,
+        }, {
+            onSuccess: () => {
+                setSuccessSummary({ count: courseCount, sks: sksCount });
+                setIsSuccessOpen(true);
+            },
+            onError: () => {
+                handleShowToast('Gagal mengajukan KRS', 'error');
+            }
+        });
     };
 
     const handleViewDetail = (item: typeof submissions[0]) => {
@@ -209,37 +224,41 @@ export default function Krs({ stats, submissions, mkCatalog }: KrsProps) {
                         <h4><i className="bi bi-journal-check me-2"></i>Pengajuan KRS</h4>
                         <p>Kartu Rencana Studi · Semester Gasal 2025/2026 · Batas: 10 Juni 2026</p>
                     </div>
-                    <div className="ph-right">
-                        <button className="btn-ph btn-ph-white" onClick={() => setIsBulkApproveOpen(true)}>
-                            <i className="bi bi-check-all"></i> Approve Massal
-                        </button>
-                        <button className="btn-ph btn-ph-solid" onClick={() => setIsSettingOpen(true)}>
-                            <i className="bi bi-sliders"></i> Pengaturan KRS
-                        </button>
-                    </div>
+                    {isDevOrAdmin && (
+                        <div className="ph-right">
+                            <button className="btn-ph btn-ph-white" onClick={() => setIsBulkApproveOpen(true)}>
+                                <i className="bi bi-check-all"></i> Approve Massal
+                            </button>
+                            <button className="btn-ph btn-ph-solid" onClick={() => setIsSettingOpen(true)}>
+                                <i className="bi bi-sliders"></i> Pengaturan KRS
+                            </button>
+                        </div>
+                    )}
                 </div>
 
                 {/* PERIOD NOTICE */}
                 <PeriodNotice />
 
                 {/* STAT CARDS */}
-                <StatCards stats={statsState} />
+                {activeRole === 'admin' && <StatCards stats={statsState} />}
 
                 {/* ROLE TOGGLE */}
-                <div className="role-toggle" data-aos="fade-up" data-aos-duration="400">
-                    <button
-                        className={`rt-btn ${activeRole === 'admin' ? 'active' : ''}`}
-                        onClick={() => setActiveRole('admin')}
-                    >
-                        <i className="bi bi-shield-lock-fill"></i> Tampilan Admin / Dosen Wali
-                    </button>
-                    <button
-                        className={`rt-btn ${activeRole === 'student' ? 'active' : ''}`}
-                        onClick={() => setActiveRole('student')}
-                    >
-                        <i className="bi bi-mortarboard-fill"></i> Tampilan Mahasiswa (Pengisian KRS)
-                    </button>
-                </div>
+                {isDevOrAdmin && (
+                    <div className="role-toggle" data-aos="fade-up" data-aos-duration="400">
+                        <button
+                            className={`rt-btn ${activeRole === 'admin' ? 'active' : ''}`}
+                            onClick={() => setActiveRole('admin')}
+                        >
+                            <i className="bi bi-shield-lock-fill"></i> Tampilan Admin / Dosen Wali
+                        </button>
+                        <button
+                            className={`rt-btn ${activeRole === 'student' ? 'active' : ''}`}
+                            onClick={() => setActiveRole('student')}
+                        >
+                            <i className="bi bi-mortarboard-fill"></i> Tampilan Mahasiswa (Pengisian KRS)
+                        </button>
+                    </div>
+                )}
 
                 {/* VIEW SWITCHER */}
                 {activeRole === 'admin' ? (
@@ -250,6 +269,7 @@ export default function Krs({ stats, submissions, mkCatalog }: KrsProps) {
                         onApprove={handleApprove}
                         onReject={handleReject}
                         onBulkApproveClick={() => setIsBulkApproveOpen(true)}
+                        processingId={processingId}
                     />
                 ) : (
                     <StudentView
@@ -270,6 +290,7 @@ export default function Krs({ stats, submissions, mkCatalog }: KrsProps) {
                 onApprove={handleApprove}
                 onReject={handleReject}
                 onRequestRevision={handleRequestRevision}
+                isProcessing={processingId !== null && selectedDetailSubmission !== null && processingId === selectedDetailSubmission.id}
             />
 
             <ModalBulkApprove

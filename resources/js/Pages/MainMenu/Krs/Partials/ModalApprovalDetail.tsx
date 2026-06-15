@@ -2,14 +2,20 @@ import React, { useState, useEffect } from 'react';
 import Modal from '@/Components/Modal';
 
 interface SubmissionItem {
-    id: number;
+    id: string | number;
     nim: string;
     nama: string;
     initials: string;
+    foto_url?: string;
     prodi: string;
+    fakultas: string;
+    angkatan: string | number;
+    statusAkademik: string;
     semester: string;
     mk: string[];
     sks: number;
+    ipk: string | number;
+    sksLulus: number;
     status: string;
     tgl: string;
     dosenWali: string;
@@ -21,9 +27,10 @@ interface ModalApprovalDetailProps {
     onClose: () => void;
     submission: SubmissionItem | null;
     avColors: string[];
-    onApprove: (id: number, catatan?: string) => void;
-    onReject: (id: number, catatan?: string) => void;
-    onRequestRevision: (id: number, catatan?: string) => void;
+    onApprove: (id: string | number, catatan?: string) => void;
+    onReject: (id: string | number, catatan?: string) => void;
+    onRequestRevision: (id: string | number, catatan?: string) => void;
+    isProcessing?: boolean;
 }
 
 export default function ModalApprovalDetail({
@@ -33,7 +40,8 @@ export default function ModalApprovalDetail({
     avColors,
     onApprove,
     onReject,
-    onRequestRevision
+    onRequestRevision,
+    isProcessing
 }: ModalApprovalDetailProps) {
     const [catatanDosen, setCatatanDosen] = useState('');
     const [errorCatatan, setErrorCatatan] = useState('');
@@ -47,7 +55,11 @@ export default function ModalApprovalDetail({
 
     if (!isOpen || !submission) return null;
 
-    const bgAvatar = avColors[submission.id % avColors.length];
+    const bgAvatar = avColors[
+        typeof submission.id === 'number' 
+            ? submission.id % avColors.length 
+            : submission.id.charCodeAt(0) % avColors.length
+    ];
 
     const statusBadge = (status: string) => {
         switch (status) {
@@ -75,17 +87,43 @@ export default function ModalApprovalDetail({
                     </div>
                     <div className="modal-body">
                         <div style={{ display: 'flex', alignItems: 'center', gap: '12px', marginBottom: '16px' }}>
-                            <div style={{ width: '46px', height: '46px', borderRadius: '13px', background: bgAvatar, display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '.85rem', fontWeight: 800, color: '#fff' }}>
-                                {submission.initials}
+                            <div style={{ width: '46px', height: '46px', borderRadius: '13px', background: submission.foto_url ? 'transparent' : bgAvatar, display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '.85rem', fontWeight: 800, color: '#fff', overflow: 'hidden' }}>
+                                {submission.foto_url ? (
+                                    <img src={submission.foto_url} alt={submission.nama} style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
+                                ) : (
+                                    submission.initials
+                                )}
                             </div>
                             <div>
                                 <div style={{ fontWeight: 800, fontSize: '.9rem', color: 'var(--text-dark)' }}>{submission.nama}</div>
                                 <div style={{ fontSize: '.72rem', color: 'var(--text-muted)' }}>
-                                    {submission.nim} · {submission.prodi} · {submission.semester}
+                                    {submission.nim} · {submission.semester} · Angkatan {submission.angkatan}
                                 </div>
                             </div>
                             <div className="ms-auto">
                                 {statusBadge(submission.status)}
+                            </div>
+                        </div>
+
+                        {/* Student Details Grid */}
+                        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, 1fr)', gap: '10px 16px', background: '#f8fafc', borderRadius: '12px', padding: '12px 16px', marginBottom: '16px', border: '1.5px solid var(--border)' }}>
+                            <div>
+                                <span style={{ fontSize: '.65rem', color: 'var(--text-muted)', fontWeight: 600, display: 'block', textTransform: 'uppercase', letterSpacing: '0.5px', marginBottom: '2px' }}>Fakultas</span>
+                                <span style={{ fontSize: '.8rem', color: 'var(--text-dark)', fontWeight: 700 }}>{submission.fakultas}</span>
+                            </div>
+                            <div>
+                                <span style={{ fontSize: '.65rem', color: 'var(--text-muted)', fontWeight: 600, display: 'block', textTransform: 'uppercase', letterSpacing: '0.5px', marginBottom: '2px' }}>Program Studi</span>
+                                <span style={{ fontSize: '.8rem', color: 'var(--text-dark)', fontWeight: 700 }}>{submission.prodi}</span>
+                            </div>
+                            <div>
+                                <span style={{ fontSize: '.65rem', color: 'var(--text-muted)', fontWeight: 600, display: 'block', textTransform: 'uppercase', letterSpacing: '0.5px', marginBottom: '2px' }}>Dosen Wali</span>
+                                <span style={{ fontSize: '.8rem', color: 'var(--text-dark)', fontWeight: 700 }}>{submission.dosenWali}</span>
+                            </div>
+                            <div>
+                                <span style={{ fontSize: '.65rem', color: 'var(--text-muted)', fontWeight: 600, display: 'block', textTransform: 'uppercase', letterSpacing: '0.5px', marginBottom: '2px' }}>Status Akademik</span>
+                                <span className={`bp ${submission.statusAkademik?.toLowerCase() === 'aktif' ? 'bp-green' : 'bp-amber'}`} style={{ fontSize: '.65rem', padding: '2px 8px', textTransform: 'capitalize' }}>
+                                    {submission.statusAkademik || 'Aktif'}
+                                </span>
                             </div>
                         </div>
 
@@ -104,13 +142,13 @@ export default function ModalApprovalDetail({
                             </div>
                             <div style={{ textAlign: 'center', background: 'var(--soft-bg)', borderRadius: '10px', padding: '10px' }}>
                                 <span style={{ fontFamily: "'Poppins', sans-serif", fontSize: '1.1rem', fontWeight: 800, color: 'var(--green)', display: 'block' }}>
-                                    3.52
+                                    {submission.ipk}
                                 </span>
                                 <span style={{ fontSize: '.62rem', color: 'var(--text-muted)' }}>IPK</span>
                             </div>
                             <div style={{ textAlign: 'center', background: 'var(--soft-bg)', borderRadius: '10px', padding: '10px' }}>
                                 <span style={{ fontFamily: "'Poppins', sans-serif", fontSize: '1.1rem', fontWeight: 800, color: 'var(--purple)', display: 'block' }}>
-                                    86
+                                    {submission.sksLulus}
                                 </span>
                                 <span style={{ fontSize: '.62rem', color: 'var(--text-muted)' }}>SKS Lulus</span>
                             </div>
@@ -151,57 +189,89 @@ export default function ModalApprovalDetail({
                             </div>
                         )}
 
-                        <div style={{ marginTop: '12px' }}>
-                            <label style={{ fontSize: '.78rem', fontWeight: 700, color: 'var(--text-dark)', display: 'block', marginBottom: '5px' }}>
-                                Catatan untuk Mahasiswa (Wajib untuk Revisi/Tolak):
-                            </label>
-                            {errorCatatan && (
-                                <p className="text-rose-500 text-xs mb-2 font-medium">
-                                    <i className="bi bi-exclamation-circle me-1"></i>{errorCatatan}
-                                </p>
-                            )}
-                            <textarea
-                                className={`form-ctrl ${errorCatatan ? 'border-rose-500 bg-rose-50/10' : ''}`}
-                                rows={2}
-                                placeholder="Tulis catatan atau alasan keputusan Anda..."
-                                value={catatanDosen}
-                                onChange={e => {
-                                    setCatatanDosen(e.target.value);
-                                    if (e.target.value.trim()) setErrorCatatan('');
-                                }}
-                            />
-                        </div>
+                        {submission.status === 'pending' && (
+                            <div style={{ marginTop: '12px' }}>
+                                <label style={{ fontSize: '.78rem', fontWeight: 700, color: 'var(--text-dark)', display: 'block', marginBottom: '5px' }}>
+                                    Catatan untuk Mahasiswa (Wajib untuk Revisi/Tolak):
+                                </label>
+                                {errorCatatan && (
+                                    <p className="text-rose-500 text-xs mb-2 font-medium">
+                                        <i className="bi bi-exclamation-circle me-1"></i>{errorCatatan}
+                                    </p>
+                                )}
+                                <textarea
+                                    className={`form-ctrl ${errorCatatan ? 'border-rose-500 bg-rose-50/10' : ''}`}
+                                    rows={2}
+                                    placeholder="Tulis catatan atau alasan keputusan Anda..."
+                                    value={catatanDosen}
+                                    onChange={e => {
+                                        setCatatanDosen(e.target.value);
+                                        if (e.target.value.trim()) setErrorCatatan('');
+                                    }}
+                                />
+                            </div>
+                        )}
                     </div>
                     <div className="modal-footer flex items-center justify-between p-4 border-t border-slate-100">
-                        <button
-                            className="btn-reject"
-                            onClick={() => {
-                                if (!catatanDosen.trim()) {
-                                    setErrorCatatan('Catatan penolakan wajib diisi agar mahasiswa mengetahui alasannya.');
-                                    return;
-                                }
-                                onReject(submission.id, catatanDosen);
-                            }}
-                        >
-                            <i className="bi bi-x-circle-fill"></i> Tolak KRS
-                        </button>
-                        <div style={{ display: 'flex', gap: '8px' }}>
-                            <button
-                                className="btn-detail"
-                                onClick={() => {
-                                    if (!catatanDosen.trim()) {
-                                        setErrorCatatan('Catatan revisi wajib diisi agar mahasiswa mengetahui bagian yang perlu diperbaiki.');
-                                        return;
-                                    }
-                                    onRequestRevision(submission.id, catatanDosen);
-                                }}
-                            >
-                                <i className="bi bi-arrow-counterclockwise"></i> Minta Revisi
-                            </button>
-                            <button className="btn-approve" onClick={() => onApprove(submission.id, catatanDosen)}>
-                                <i className="bi bi-check-circle-fill"></i> Setujui KRS
-                            </button>
-                        </div>
+                        {submission.status === 'pending' ? (
+                            <>
+                                <button
+                                    className="btn-reject"
+                                    onClick={() => {
+                                        if (!catatanDosen.trim()) {
+                                            setErrorCatatan('Catatan penolakan wajib diisi agar mahasiswa mengetahui alasannya.');
+                                            return;
+                                        }
+                                        onReject(submission.id, catatanDosen);
+                                    }}
+                                    disabled={isProcessing}
+                                >
+                                    <i className="bi bi-x-circle-fill"></i> Tolak KRS
+                                </button>
+                                <div style={{ display: 'flex', gap: '8px' }}>
+                                    <button
+                                        className="btn-detail"
+                                        onClick={() => {
+                                            if (!catatanDosen.trim()) {
+                                                setErrorCatatan('Catatan revisi wajib diisi agar mahasiswa mengetahui bagian yang perlu diperbaiki.');
+                                                return;
+                                            }
+                                            onRequestRevision(submission.id, catatanDosen);
+                                        }}
+                                        disabled={isProcessing}
+                                    >
+                                        <i className="bi bi-arrow-counterclockwise"></i> Minta Revisi
+                                    </button>
+                                    <button 
+                                        className="btn-approve" 
+                                        onClick={() => onApprove(submission.id, catatanDosen)}
+                                        disabled={isProcessing}
+                                        style={{ display: 'flex', alignItems: 'center', justifyContent: 'center' }}
+                                    >
+                                        {isProcessing ? (
+                                            <>
+                                                <span className="animate-spin inline-block w-3 h-3 border-2 border-current border-t-transparent rounded-full me-1"></span>
+                                                Sedang Proses...
+                                            </>
+                                        ) : (
+                                            <>
+                                                <i className="bi bi-check-circle-fill"></i> Setujui KRS
+                                            </>
+                                        )}
+                                    </button>
+                                </div>
+                            </>
+                        ) : (
+                            <div className="w-full flex justify-end">
+                                <button
+                                    type="button"
+                                    className="px-4 py-2 text-xs font-semibold rounded-lg text-slate-700 bg-slate-100 hover:bg-slate-200 transition"
+                                    onClick={onClose}
+                                >
+                                    Tutup
+                                </button>
+                            </div>
+                        )}
                     </div>
                 </div>
             </div>

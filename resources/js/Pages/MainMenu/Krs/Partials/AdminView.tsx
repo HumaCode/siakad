@@ -1,14 +1,20 @@
 import React, { useState, useMemo, useEffect } from 'react';
 
 interface SubmissionItem {
-    id: number;
+    id: string | number;
     nim: string;
     nama: string;
     initials: string;
+    foto_url?: string;
     prodi: string;
+    fakultas: string;
+    angkatan: string | number;
+    statusAkademik: string;
     semester: string;
     mk: string[];
     sks: number;
+    ipk: string | number;
+    sksLulus: number;
     status: string;
     tgl: string;
     dosenWali: string;
@@ -19,9 +25,10 @@ interface AdminViewProps {
     submissions: SubmissionItem[];
     avColors: string[];
     onViewDetail: (submission: SubmissionItem) => void;
-    onApprove: (id: number) => void;
-    onReject: (id: number) => void;
+    onApprove: (id: string | number) => void;
+    onReject: (id: string | number) => void;
     onBulkApproveClick: () => void;
+    processingId?: string | number | null;
 }
 
 const statusMeta: Record<string, { label: string; cls: string; icon: string; cardCls: string }> = {
@@ -37,18 +44,31 @@ export default function AdminView({
     onViewDetail,
     onApprove,
     onReject,
-    onBulkApproveClick
+    onBulkApproveClick,
+    processingId
 }: AdminViewProps) {
     const [searchQuery, setSearchQuery] = useState('');
+    const [fakultasFilter, setFakultasFilter] = useState('');
     const [prodiFilter, setProdiFilter] = useState('');
     const [semesterFilter, setSemesterFilter] = useState('');
     const [currentTab, setCurrentTab] = useState<'all' | 'pending' | 'approved' | 'rejected' | 'revision'>('all');
     const [visibleLimit, setVisibleLimit] = useState(6);
 
+    // Dynamic filter lists from submissions data
+    const uniqueFakultas = useMemo(() => {
+        const list = submissions.map(item => item.fakultas).filter(Boolean);
+        return Array.from(new Set(list)).sort();
+    }, [submissions]);
+
+    const uniqueProdi = useMemo(() => {
+        const list = submissions.map(item => item.prodi).filter(Boolean);
+        return Array.from(new Set(list)).sort();
+    }, [submissions]);
+
     // Reset limit when filters change
     useEffect(() => {
         setVisibleLimit(6);
-    }, [searchQuery, prodiFilter, semesterFilter, currentTab]);
+    }, [searchQuery, fakultasFilter, prodiFilter, semesterFilter, currentTab]);
 
     // Filtered data
     const filteredSubmissions = useMemo(() => {
@@ -57,6 +77,7 @@ export default function AdminView({
                 item.nama.toLowerCase().includes(searchQuery.toLowerCase()) || 
                 item.nim.includes(searchQuery);
 
+            const matchesFakultas = fakultasFilter === '' || item.fakultas === fakultasFilter;
             const matchesProdi = prodiFilter === '' || item.prodi === prodiFilter;
             
             const convertedSemester = semesterFilter.replace('Semester ', 'Sem ');
@@ -64,9 +85,9 @@ export default function AdminView({
 
             const matchesTab = currentTab === 'all' || item.status === currentTab;
 
-            return matchesSearch && matchesProdi && matchesSemester && matchesTab;
+            return matchesSearch && matchesFakultas && matchesProdi && matchesSemester && matchesTab;
         });
-    }, [submissions, searchQuery, prodiFilter, semesterFilter, currentTab]);
+    }, [submissions, searchQuery, fakultasFilter, prodiFilter, semesterFilter, currentTab]);
 
     // Tab Counts (dynamically calculated from current filters, except status)
     const tabCounts = useMemo(() => {
@@ -75,11 +96,12 @@ export default function AdminView({
             const matchesSearch = searchQuery === '' || 
                 item.nama.toLowerCase().includes(searchQuery.toLowerCase()) || 
                 item.nim.includes(searchQuery);
+            const matchesFakultas = fakultasFilter === '' || item.fakultas === fakultasFilter;
             const matchesProdi = prodiFilter === '' || item.prodi === prodiFilter;
             const convertedSemester = semesterFilter.replace('Semester ', 'Sem ');
             const matchesSemester = semesterFilter === '' || item.semester === convertedSemester;
 
-            if (matchesSearch && matchesProdi && matchesSemester) {
+            if (matchesSearch && matchesFakultas && matchesProdi && matchesSemester) {
                 counts.all++;
                 if (item.status === 'pending') counts.pending++;
                 if (item.status === 'approved') counts.approved++;
@@ -88,7 +110,7 @@ export default function AdminView({
             }
         });
         return counts;
-    }, [submissions, searchQuery, prodiFilter, semesterFilter]);
+    }, [submissions, searchQuery, fakultasFilter, prodiFilter, semesterFilter]);
 
     return (
         <div id="adminView">
@@ -106,14 +128,23 @@ export default function AdminView({
                 </div>
                 <select
                     className="fsel"
+                    value={fakultasFilter}
+                    onChange={e => setFakultasFilter(e.target.value)}
+                >
+                    <option value="">Semua Fakultas</option>
+                    {uniqueFakultas.map(f => (
+                        <option key={f} value={f}>{f}</option>
+                    ))}
+                </select>
+                <select
+                    className="fsel"
                     value={prodiFilter}
                     onChange={e => setProdiFilter(e.target.value)}
                 >
                     <option value="">Semua Prodi</option>
-                    <option>Teknik Informatika</option>
-                    <option>Sistem Informasi</option>
-                    <option>Manajemen Bisnis</option>
-                    <option>Ilmu Hukum</option>
+                    {uniqueProdi.map(p => (
+                        <option key={p} value={p}>{p}</option>
+                    ))}
                 </select>
                 <select
                     className="fsel"
@@ -186,13 +217,21 @@ export default function AdminView({
                     filteredSubmissions.slice(0, visibleLimit).map((item, index) => {
                         const sm = statusMeta[item.status] || statusMeta.pending;
                         const isPending = item.status === 'pending';
-                        const cardBg = avColors[item.id % avColors.length];
+                        const cardBg = avColors[
+                            typeof item.id === 'number' 
+                                ? item.id % avColors.length 
+                                : item.id.charCodeAt(0) % avColors.length
+                        ];
 
                         return (
                             <div key={item.id} className={`approval-card ${sm.cardCls}`} data-aos="fade-up" data-aos-delay={(index % 3) * 60}>
                                 <div className="ac-header">
-                                    <div className="ac-avatar" style={{ background: cardBg }}>
-                                        {item.initials}
+                                    <div className="ac-avatar" style={{ background: item.foto_url ? 'transparent' : cardBg, overflow: 'hidden' }}>
+                                        {item.foto_url ? (
+                                            <img src={item.foto_url} alt={item.nama} style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
+                                        ) : (
+                                            item.initials
+                                        )}
                                     </div>
                                     <div style={{ flex: 1, minWidth: 0 }}>
                                         <div className="ac-name">{item.nama}</div>
@@ -245,16 +284,34 @@ export default function AdminView({
                                         {item.tgl}
                                     </div>
                                     <div className="ac-actions">
-                                        <button className="btn-detail" onClick={() => onViewDetail(item)}>
+                                        <button className="btn-detail" style={{ flex: 1 }} onClick={() => onViewDetail(item)}>
                                             <i className="bi bi-eye"></i> Detail
                                         </button>
                                         {isPending && (
                                             <>
-                                                <button className="btn-reject" onClick={() => onReject(item.id)}>
+                                                <button 
+                                                    className="btn-reject" 
+                                                    onClick={() => onReject(item.id)}
+                                                    disabled={processingId === item.id}
+                                                >
                                                     <i className="bi bi-x-lg"></i>
                                                 </button>
-                                                <button className="btn-approve" onClick={() => onApprove(item.id)}>
-                                                    <i className="bi bi-check-lg"></i> Setujui
+                                                <button 
+                                                    className="btn-approve" 
+                                                    onClick={() => onApprove(item.id)}
+                                                    disabled={processingId === item.id}
+                                                    style={{ flex: 2 }}
+                                                >
+                                                    {processingId === item.id ? (
+                                                        <>
+                                                            <span className="animate-spin inline-block w-3 h-3 border-2 border-current border-t-transparent rounded-full me-1"></span>
+                                                            Sedang Proses...
+                                                        </>
+                                                    ) : (
+                                                        <>
+                                                            <i className="bi bi-check-lg"></i> Setujui
+                                                        </>
+                                                    )}
                                                 </button>
                                             </>
                                         )}
