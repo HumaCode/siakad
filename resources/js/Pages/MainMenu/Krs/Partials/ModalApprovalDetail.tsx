@@ -1,4 +1,5 @@
 import React from 'react';
+import Modal from '@/Components/Modal';
 
 interface SubmissionItem {
     id: number;
@@ -52,15 +53,15 @@ export default function ModalApprovalDetail({
     };
 
     return (
-        <div className="modal fade show modal-custom" style={{ display: 'block', backgroundColor: 'rgba(15, 30, 69, 0.5)' }} tabindex={-1}>
-            <div className="modal-dialog modal-lg modal-dialog-centered">
+        <Modal show={isOpen} onClose={onClose} maxWidth="3xl">
+            <div className="modal-custom">
                 <div className="modal-content">
                     <div className="modal-header">
                         <div>
                             <h5 className="modal-title">Detail KRS Mahasiswa</h5>
                             <div style={{ fontSize: '.72rem', color: 'var(--text-muted)' }}>Review dan berikan keputusan untuk pengajuan KRS ini</div>
                         </div>
-                        <button type="button" className="btn-close" onClick={onClose}></button>
+                        <button type="button" className="btn-close text-slate-400 hover:text-slate-600 transition" onClick={onClose}></button>
                     </div>
                     <div className="modal-body">
                         <div style={{ display: 'flex', alignItems: 'center', gap: '12px', marginBottom: '16px' }}>
@@ -80,25 +81,25 @@ export default function ModalApprovalDetail({
 
                         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: '8px', marginBottom: '16px' }}>
                             <div style={{ textAlign: 'center', background: 'var(--soft-bg)', borderRadius: '10px', padding: '10px' }}>
-                                <span style={{ fontFamily: "'Playfair Display', serif", fontSize: '1.1rem', fontWeight: 800, color: 'var(--primary)', display: 'block' }}>
+                                <span style={{ fontFamily: "'Poppins', sans-serif", fontSize: '1.1rem', fontWeight: 800, color: 'var(--primary)', display: 'block' }}>
                                     {submission.sks}
                                 </span>
                                 <span style={{ fontSize: '.62rem', color: 'var(--text-muted)' }}>Total SKS</span>
                             </div>
                             <div style={{ textAlign: 'center', background: 'var(--soft-bg)', borderRadius: '10px', padding: '10px' }}>
-                                <span style={{ fontFamily: "'Playfair Display', serif", fontSize: '1.1rem', fontWeight: 800, color: 'var(--teal)', display: 'block' }}>
+                                <span style={{ fontFamily: "'Poppins', sans-serif", fontSize: '1.1rem', fontWeight: 800, color: 'var(--teal)', display: 'block' }}>
                                     {submission.mk.length}
                                 </span>
                                 <span style={{ fontSize: '.62rem', color: 'var(--text-muted)' }}>Mata Kuliah</span>
                             </div>
                             <div style={{ textAlign: 'center', background: 'var(--soft-bg)', borderRadius: '10px', padding: '10px' }}>
-                                <span style={{ fontFamily: "'Playfair Display', serif", fontSize: '1.1rem', fontWeight: 800, color: 'var(--green)', display: 'block' }}>
+                                <span style={{ fontFamily: "'Poppins', sans-serif", fontSize: '1.1rem', fontWeight: 800, color: 'var(--green)', display: 'block' }}>
                                     3.52
                                 </span>
                                 <span style={{ fontSize: '.62rem', color: 'var(--text-muted)' }}>IPK</span>
                             </div>
                             <div style={{ textAlign: 'center', background: 'var(--soft-bg)', borderRadius: '10px', padding: '10px' }}>
-                                <span style={{ fontFamily: "'Playfair Display', serif", fontSize: '1.1rem', fontWeight: 800, color: 'var(--purple)', display: 'block' }}>
+                                <span style={{ fontFamily: "'Poppins', sans-serif", fontSize: '1.1rem', fontWeight: 800, color: 'var(--purple)', display: 'block' }}>
                                     86
                                 </span>
                                 <span style={{ fontSize: '.62rem', color: 'var(--text-muted)' }}>SKS Lulus</span>
@@ -162,6 +163,6 @@ export default function ModalApprovalDetail({
                     </div>
                 </div>
             </div>
-        </div>
+        </Modal>
     );
 }

@@ -1,4 +1,5 @@
 import React from 'react';
+import Modal from '@/Components/Modal';
 
 interface ModalBulkApproveProps {
     isOpen: boolean;
@@ -10,12 +11,12 @@ export default function ModalBulkApprove({ isOpen, onClose, onApproveAll }: Moda
     if (!isOpen) return null;
 
     return (
-        <div className="modal fade show modal-custom" style={{ display: 'block', backgroundColor: 'rgba(15, 30, 69, 0.5)' }} tabindex={-1}>
-            <div className="modal-dialog modal-dialog-centered">
+        <Modal show={isOpen} onClose={onClose} maxWidth="xl">
+            <div className="modal-custom">
                 <div className="modal-content">
                     <div className="modal-header">
                         <h5 className="modal-title">Approve KRS Massal</h5>
-                        <button type="button" className="btn-close" onClick={onClose}></button>
+                        <button type="button" className="btn-close text-slate-400 hover:text-slate-600 transition" onClick={onClose}></button>
                     </div>
                     <div className="modal-body">
                         <div style={{ textAlign: 'center', padding: '12px 0 20px' }}>
@@ -58,6 +59,6 @@ export default function ModalBulkApprove({ isOpen, onClose, onApproveAll }: Moda
                     </div>
                 </div>
             </div>
-        </div>
+        </Modal>
     );
 }

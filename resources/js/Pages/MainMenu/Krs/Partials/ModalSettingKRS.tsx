@@ -1,4 +1,5 @@
 import React from 'react';
+import Modal from '@/Components/Modal';
 
 interface ModalSettingKRSProps {
     isOpen: boolean;
@@ -10,14 +11,14 @@ export default function ModalSettingKRS({ isOpen, onClose, onSave }: ModalSettin
     if (!isOpen) return null;
 
     return (
-        <div className="modal fade show modal-custom" style={{ display: 'block', backgroundColor: 'rgba(15, 30, 69, 0.5)' }} tabindex={-1}>
-            <div className="modal-dialog modal-lg modal-dialog-centered">
+        <Modal show={isOpen} onClose={onClose} maxWidth="3xl">
+            <div className="modal-custom">
                 <div className="modal-content">
                     <div className="modal-header">
                         <h5 className="modal-title">
                             <i className="bi bi-sliders me-2 text-primary"></i>Pengaturan Periode KRS
                         </h5>
-                        <button type="button" className="btn-close" onClick={onClose}></button>
+                        <button type="button" className="btn-close text-slate-400 hover:text-slate-600 transition" onClick={onClose}></button>
                     </div>
                     <div className="modal-body">
                         <div className="row g-3">
@@ -71,6 +72,6 @@ export default function ModalSettingKRS({ isOpen, onClose, onSave }: ModalSettin
                     </div>
                 </div>
             </div>
-        </div>
+        </Modal>
     );
 }

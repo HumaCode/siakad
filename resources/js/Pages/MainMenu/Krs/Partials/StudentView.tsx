@@ -294,7 +294,7 @@ export default function StudentView({ catalog, onSubmitKrs, showToast }: Student
                                                         {mk.kode}
                                                     </div>
                                                 </td>
-                                                <td style={{ textAlign: 'center', fontFamily: "'Playfair Display', serif", fontWeight: 800, color: 'var(--primary)' }}>
+                                                <td style={{ textAlign: 'center', fontFamily: "'Poppins', sans-serif", fontWeight: 800, color: 'var(--primary)' }}>
                                                     {mk.sks}
                                                 </td>
                                                 <td style={{ fontSize: '.68rem', color: 'var(--text-muted)', whiteSpace: 'nowrap' }}>
@@ -305,7 +305,7 @@ export default function StudentView({ catalog, onSubmitKrs, showToast }: Student
                                                         onClick={() => handleToggleMK(mk)}
                                                         style={{ background: 'none', border: 'none', color: 'var(--rose)', cursor: 'pointer', fontSize: '14px' }}
                                                         title="Hapus"
-                                                    >
+                                                     >
                                                         <i className="bi bi-trash"></i>
                                                     </button>
                                                 </td>
@@ -315,7 +315,7 @@ export default function StudentView({ catalog, onSubmitKrs, showToast }: Student
                                     {selectedMKs.length > 0 && (
                                         <tr style={{ borderTop: '2px solid var(--border)' }}>
                                             <td style={{ fontWeight: 800, fontSize: '.8rem', padding: '10px 12px' }}>Total</td>
-                                            <td style={{ textAlign: 'center', fontFamily: "'Playfair Display', serif", fontWeight: 800, color: 'var(--primary)', padding: '10px 12px' }}>
+                                            <td style={{ textAlign: 'center', fontFamily: "'Poppins', sans-serif", fontWeight: 800, color: 'var(--primary)', padding: '10px 12px' }}>
                                                 {totalSKS}
                                             </td>
                                             <td colSpan={2}></td>

@@ -1,4 +1,5 @@
 import React from 'react';
+import Modal from '@/Components/Modal';
 
 interface ModalSuccessSubmitProps {
     isOpen: boolean;
@@ -11,14 +12,14 @@ export default function ModalSuccessSubmit({ isOpen, onClose, courseCount, sksCo
     if (!isOpen) return null;
 
     return (
-        <div className="modal fade show modal-custom" style={{ display: 'block', backgroundColor: 'rgba(15, 30, 69, 0.5)' }} tabindex={-1}>
-            <div className="modal-dialog modal-dialog-centered modal-sm">
+        <Modal show={isOpen} onClose={onClose} maxWidth="sm">
+            <div className="modal-custom">
                 <div className="modal-content">
                     <div className="modal-body" style={{ textAlign: 'center', padding: '32px 24px' }}>
                         <div style={{ width: '68px', height: '68px', background: 'var(--green-light)', borderRadius: '18px', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '28px', color: 'var(--green)', margin: '0 auto 16px', animation: 'popIn .4s cubic-bezier(.34,1.56,.64,1)' }}>
                             <i className="bi bi-check-circle-fill"></i>
                         </div>
-                        <div style={{ fontFamily: "'Playfair Display', serif", fontSize: '1.1rem', fontWeight: 800, color: 'var(--text-dark)', marginBottom: '6px' }}>
+                        <div style={{ fontFamily: "'Poppins', sans-serif", fontSize: '1.1rem', fontWeight: 800, color: 'var(--text-dark)', marginBottom: '6px' }}>
                             KRS Berhasil Diajukan!
                         </div>
                         <div style={{ fontSize: '.8rem', color: 'var(--text-muted)', lineHeight: 1.5, marginBottom: '16px' }}>
@@ -36,6 +37,6 @@ export default function ModalSuccessSubmit({ isOpen, onClose, courseCount, sksCo
                     </div>
                 </div>
             </div>
-        </div>
+        </Modal>
     );
 }
