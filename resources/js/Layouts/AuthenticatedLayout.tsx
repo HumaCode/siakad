@@ -70,6 +70,26 @@ export default function Authenticated({
         return () => window.removeEventListener('resize', checkMobile);
     }, []);
 
+    useEffect(() => {
+        if (menus) {
+            const initialOpen: Record<number, boolean> = {};
+            Object.values(menuData).forEach((items) => {
+                items.forEach((item) => {
+                    if (item.sub_menus && item.sub_menus.length > 0) {
+                        const hasActiveSub = item.sub_menus.some(sub => 
+                            window.location.pathname.endsWith('/' + sub.url) || 
+                            window.location.pathname.includes('/' + sub.url)
+                        );
+                        if (hasActiveSub) {
+                            initialOpen[item.id] = true;
+                        }
+                    }
+                });
+            });
+            setOpenSubmenus(initialOpen);
+        }
+    }, [menus]);
+
     const toggleTheme = () => {
         const nextDark = !isDark;
         setIsDark(nextDark);
