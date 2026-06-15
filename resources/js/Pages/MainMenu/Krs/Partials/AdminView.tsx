@@ -168,9 +168,9 @@ export default function AdminView({
             </div>
 
             {/* Grid */}
-            <div className="row g-3" id="approvalGrid">
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3" id="approvalGrid">
                 {filteredSubmissions.length === 0 ? (
-                    <div className="col-12 text-center py-5">
+                    <div className="col-span-full text-center py-5">
                         <div style={{ color: 'var(--text-muted)' }}>
                             <i className="bi bi-journal-x" style={{ fontSize: '3rem', opacity: 0.3, display: 'block', marginBottom: '1rem' }}></i>
                             Tidak ada pengajuan KRS ditemukan
@@ -183,77 +183,75 @@ export default function AdminView({
                         const cardBg = avColors[item.id % avColors.length];
 
                         return (
-                            <div key={item.id} className="col-12 col-md-6 col-lg-4" data-aos="fade-up" data-aos-delay={(index % 3) * 60}>
-                                <div className={`approval-card ${sm.cardCls}`}>
-                                    <div className="ac-header">
-                                        <div className="ac-avatar" style={{ background: cardBg }}>
-                                            {item.initials}
-                                        </div>
-                                        <div style={{ flex: 1, minWidth: 0 }}>
-                                            <div className="ac-name">{item.nama}</div>
-                                            <div style={{ display: 'flex', alignItems: 'center', gap: '5px', flexWrap: 'wrap' }}>
-                                                <span className="ac-nim">{item.nim}</span>
-                                                <span className={`bp ${sm.cls}`}>
-                                                    <i className={`bi ${sm.icon} me-1`}></i>
-                                                    {sm.label}
-                                                </span>
-                                            </div>
-                                        </div>
+                            <div key={item.id} className={`approval-card ${sm.cardCls}`} data-aos="fade-up" data-aos-delay={(index % 3) * 60}>
+                                <div className="ac-header">
+                                    <div className="ac-avatar" style={{ background: cardBg }}>
+                                        {item.initials}
                                     </div>
-                                    <div style={{ fontSize: '.72rem', color: 'var(--text-muted)', marginBottom: '8px' }}>
-                                        <i className="bi bi-building me-1"></i>
-                                        {item.prodi} · {item.semester}
-                                    </div>
-                                    <div className="ac-info">
-                                        <div className="ac-info-item">
-                                            <span className="ac-info-num" style={{ color: 'var(--primary)' }}>{item.sks}</span>
-                                            <span className="ac-info-lbl">SKS</span>
-                                        </div>
-                                        <div className="ac-info-item">
-                                            <span className="ac-info-num" style={{ color: 'var(--teal)' }}>{item.mk.length}</span>
-                                            <span className="ac-info-lbl">Mata Kuliah</span>
-                                        </div>
-                                        <div className="ac-info-item">
-                                            <span className="ac-info-num" style={{ color: 'var(--purple)' }}>{item.dosenWali.split('.')[0]}.</span>
-                                            <span className="ac-info-lbl">Dosen Wali</span>
-                                        </div>
-                                    </div>
-                                    <div className="ac-mk-list">
-                                        {item.mk.slice(0, 3).map((m, mIdx) => (
-                                            <span key={mIdx} className="ac-mk-chip">{m}</span>
-                                        ))}
-                                        {item.mk.length > 3 && (
-                                            <span className="ac-mk-chip" style={{ background: 'var(--soft-bg)', color: 'var(--text-muted)' }}>
-                                                +{item.mk.length - 3} lagi
+                                    <div style={{ flex: 1, minWidth: 0 }}>
+                                        <div className="ac-name">{item.nama}</div>
+                                        <div style={{ display: 'flex', alignItems: 'center', gap: '5px', flexWrap: 'wrap' }}>
+                                            <span className="ac-nim">{item.nim}</span>
+                                            <span className={`bp ${sm.cls}`}>
+                                                <i className={`bi ${sm.icon} me-1`}></i>
+                                                {sm.label}
                                             </span>
-                                        )}
+                                        </div>
                                     </div>
-                                    {item.catatan && (
-                                        <div style={{ background: 'rgba(245,158,11,.08)', border: '1px solid rgba(245,158,11,.2)', borderRadius: '8px', padding: '8px 10px', fontSize: '.72rem', color: '#92400e', marginBottom: '8px' }}>
-                                            <i className="bi bi-chat-left-text me-1"></i>
-                                            {item.catatan}
-                                        </div>
+                                </div>
+                                <div style={{ fontSize: '.72rem', color: 'var(--text-muted)', marginBottom: '8px' }}>
+                                    <i className="bi bi-building me-1"></i>
+                                    {item.prodi} · {item.semester}
+                                </div>
+                                <div className="ac-info">
+                                    <div className="ac-info-item">
+                                        <span className="ac-info-num" style={{ color: 'var(--primary)' }}>{item.sks}</span>
+                                        <span className="ac-info-lbl">SKS</span>
+                                    </div>
+                                    <div className="ac-info-item">
+                                        <span className="ac-info-num" style={{ color: 'var(--teal)' }}>{item.mk.length}</span>
+                                        <span className="ac-info-lbl">Mata Kuliah</span>
+                                    </div>
+                                    <div className="ac-info-item">
+                                        <span className="ac-info-num" style={{ color: 'var(--purple)' }}>{item.dosenWali.split('.')[0]}.</span>
+                                        <span className="ac-info-lbl">Dosen Wali</span>
+                                    </div>
+                                </div>
+                                <div className="ac-mk-list">
+                                    {item.mk.slice(0, 3).map((m, mIdx) => (
+                                        <span key={mIdx} className="ac-mk-chip">{m}</span>
+                                    ))}
+                                    {item.mk.length > 3 && (
+                                        <span className="ac-mk-chip" style={{ background: 'var(--soft-bg)', color: 'var(--text-muted)' }}>
+                                            +{item.mk.length - 3} lagi
+                                        </span>
                                     )}
-                                    <div className="ac-footer">
-                                        <div className="ac-date">
-                                            <i className="bi bi-clock me-1"></i>
-                                            {item.tgl}
-                                        </div>
-                                        <div className="ac-actions">
-                                            <button className="btn-detail" onClick={() => onViewDetail(item)}>
-                                                <i className="bi bi-eye"></i> Detail
-                                            </button>
-                                            {isPending && (
-                                                <>
-                                                    <button className="btn-reject" onClick={() => onReject(item.id)}>
-                                                        <i className="bi bi-x-lg"></i>
-                                                    </button>
-                                                    <button className="btn-approve" onClick={() => onApprove(item.id)}>
-                                                        <i className="bi bi-check-lg"></i> Setujui
-                                                    </button>
-                                                </>
-                                            )}
-                                        </div>
+                                </div>
+                                {item.catatan && (
+                                    <div style={{ background: 'rgba(245,158,11,.08)', border: '1px solid rgba(245,158,11,.2)', borderRadius: '8px', padding: '8px 10px', fontSize: '.72rem', color: '#92400e', marginBottom: '8px' }}>
+                                        <i className="bi bi-chat-left-text me-1"></i>
+                                        {item.catatan}
+                                    </div>
+                                )}
+                                <div className="ac-footer">
+                                    <div className="ac-date">
+                                        <i className="bi bi-clock me-1"></i>
+                                        {item.tgl}
+                                    </div>
+                                    <div className="ac-actions">
+                                        <button className="btn-detail" onClick={() => onViewDetail(item)}>
+                                            <i className="bi bi-eye"></i> Detail
+                                        </button>
+                                        {isPending && (
+                                            <>
+                                                <button className="btn-reject" onClick={() => onReject(item.id)}>
+                                                    <i className="bi bi-x-lg"></i>
+                                                </button>
+                                                <button className="btn-approve" onClick={() => onApprove(item.id)}>
+                                                    <i className="bi bi-check-lg"></i> Setujui
+                                                </button>
+                                            </>
+                                        )}
                                     </div>
                                 </div>
                             </div>

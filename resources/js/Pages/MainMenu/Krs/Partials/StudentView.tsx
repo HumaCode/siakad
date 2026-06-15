@@ -126,9 +126,9 @@ export default function StudentView({ catalog, onSubmitKrs, showToast }: Student
                 </div>
             </div>
 
-            <div className="row g-3">
+            <div className="grid grid-cols-1 lg:grid-cols-12 gap-4">
                 {/* Left: MK Catalog */}
-                <div className="col-12 col-lg-8">
+                <div className="lg:col-span-8">
                     {/* SKS Meter */}
                     <div className="sks-meter" data-aos="fade-right">
                         <div className="sks-meter-header">
@@ -256,7 +256,7 @@ export default function StudentView({ catalog, onSubmitKrs, showToast }: Student
                 </div>
 
                 {/* Right: Selected MK + Summary */}
-                <div className="col-12 col-lg-4">
+                <div className="lg:col-span-4">
                     {/* Selected MK Summary */}
                     <div className="card-custom mb-3" data-aos="fade-left" data-aos-delay="100">
                         <div style={{ padding: '16px 18px 0', display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '12px' }}>

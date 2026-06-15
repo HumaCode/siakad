@@ -70,9 +70,9 @@ export default function StatCards({ stats }: StatCardsProps) {
     ];
 
     return (
-        <div className="row g-3 mb-4">
+        <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-3 mb-4">
             {list.map((item, idx) => (
-                <div key={idx} className="col-6 col-md-4 col-lg-2" data-aos="fade-up" data-aos-delay={item.delay}>
+                <div key={idx} data-aos="fade-up" data-aos-delay={item.delay}>
                     <div className="stat-mini">
                         <div className="sm-icon" style={{ background: item.bg, color: item.color }}>
                             <i className={`bi ${item.icon}`}></i>
