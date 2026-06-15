@@ -29,6 +29,7 @@ class RepositoryServiceProvider extends ServiceProvider
         $this->app->bind(ProdiRepositoryInterface::class, ProdiRepository::class);
         $this->app->bind(MataKuliahRepositoryInterface::class, MataKuliahRepository::class);
         $this->app->bind(FakultasRepositoryInterface::class, FakultasRepository::class);
+        $this->app->bind(\App\Repositories\Interfaces\KrsRepositoryInterface::class, \App\Repositories\KrsRepository::class);
         $this->app->bind(\App\Repositories\Interfaces\KalenderAkademikRepositoryInterface::class, \App\Repositories\KalenderAkademikRepository::class);
     }
 
