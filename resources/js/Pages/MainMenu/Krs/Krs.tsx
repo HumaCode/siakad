@@ -87,9 +87,9 @@ export default function Krs({ stats, submissions, mkCatalog }: KrsProps) {
     };
 
     // Actions
-    const handleApprove = (id: number) => {
+    const handleApprove = (id: number, catatan?: string) => {
         setSubmissionsList(prev => 
-            prev.map(item => item.id === id ? { ...item, status: 'approved' } : item)
+            prev.map(item => item.id === id ? { ...item, status: 'approved', catatan: catatan || item.catatan } : item)
         );
         // Recalculate stats
         setStatsState(prev => {
@@ -108,9 +108,9 @@ export default function Krs({ stats, submissions, mkCatalog }: KrsProps) {
         handleShowToast('KRS berhasil disetujui!', 'success');
     };
 
-    const handleReject = (id: number) => {
+    const handleReject = (id: number, catatan?: string) => {
         setSubmissionsList(prev => 
-            prev.map(item => item.id === id ? { ...item, status: 'rejected' } : item)
+            prev.map(item => item.id === id ? { ...item, status: 'rejected', catatan: catatan || item.catatan } : item)
         );
         // Recalculate stats
         setStatsState(prev => {
@@ -129,9 +129,9 @@ export default function Krs({ stats, submissions, mkCatalog }: KrsProps) {
         handleShowToast('KRS ditolak. Mahasiswa akan diberi notifikasi.', 'error');
     };
 
-    const handleRequestRevision = (id: number) => {
+    const handleRequestRevision = (id: number, catatan?: string) => {
         setSubmissionsList(prev => 
-            prev.map(item => item.id === id ? { ...item, status: 'revision' } : item)
+            prev.map(item => item.id === id ? { ...item, status: 'revision', catatan: catatan || item.catatan } : item)
         );
         // Recalculate stats
         setStatsState(prev => {
@@ -173,6 +173,15 @@ export default function Krs({ stats, submissions, mkCatalog }: KrsProps) {
     const handleStudentSubmitKrs = (courseCount: number, sksCount: number) => {
         setSuccessSummary({ count: courseCount, sks: sksCount });
         setIsSuccessOpen(true);
+        // Update Budi Santoso's status to pending and update SKS
+        setSubmissionsList(prev => 
+            prev.map(item => item.nim === '22101001' ? { 
+                ...item, 
+                status: 'pending', 
+                sks: sksCount,
+                catatan: '' // Clear warning notes since student resubmitted
+            } : item)
+        );
     };
 
     const handleViewDetail = (item: typeof submissions[0]) => {
@@ -247,6 +256,7 @@ export default function Krs({ stats, submissions, mkCatalog }: KrsProps) {
                         catalog={mkCatalog}
                         onSubmitKrs={handleStudentSubmitKrs}
                         showToast={handleShowToast}
+                        submission={submissionsList.find(s => s.nim === '22101001') || null}
                     />
                 )}
             </div>

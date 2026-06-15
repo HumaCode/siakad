@@ -1,4 +1,4 @@
-import React, { useState, useMemo } from 'react';
+import React, { useState, useMemo, useEffect } from 'react';
 
 interface CourseItem {
     kode: string;
@@ -19,17 +19,41 @@ interface StudentViewProps {
     catalog: CourseItem[];
     onSubmitKrs: (selectedCount: number, sksCount: number) => void;
     showToast: (msg: string, type?: 'success' | 'error') => void;
+    submission: {
+        status: string;
+        mk: string[];
+        catatan?: string;
+    } | null;
 }
 
 const MAX_SKS = 24;
 
-export default function StudentView({ catalog, onSubmitKrs, showToast }: StudentViewProps) {
+export default function StudentView({ catalog, onSubmitKrs, showToast, submission }: StudentViewProps) {
     const [selectedMKs, setSelectedMKs] = useState<CourseItem[]>([]);
     const [searchQuery, setSearchQuery] = useState('');
     const [typeFilter, setTypeFilter] = useState('Semua Jenis');
     const [semesterFilter, setSemesterFilter] = useState('Semester 5');
     const [conflictAlert, setConflictAlert] = useState<string | null>(null);
     const [notes, setNotes] = useState('');
+
+    const isReadOnly = useMemo(() => {
+        return !!submission && (submission.status === 'pending' || submission.status === 'approved');
+    }, [submission]);
+
+    // Pre-populate selected courses based on submission
+    useEffect(() => {
+        if (submission && submission.mk) {
+            const preselected = catalog.filter(c => 
+                submission.mk.some(name => 
+                    c.nama.toLowerCase().includes(name.toLowerCase().substring(0, 8)) ||
+                    name.toLowerCase().includes(c.nama.toLowerCase().substring(0, 8))
+                )
+            );
+            setSelectedMKs(preselected);
+        } else {
+            setSelectedMKs([]);
+        }
+    }, [submission, catalog]);
 
     // SKS calculation
     const totalSKS = useMemo(() => {
@@ -43,6 +67,10 @@ export default function StudentView({ catalog, onSubmitKrs, showToast }: Student
 
     // Toggle MK selection
     const handleToggleMK = (course: CourseItem) => {
+        if (isReadOnly) {
+            showToast('KRS yang sedang ditinjau atau sudah disetujui tidak dapat diubah!', 'error');
+            return;
+        }
         const index = selectedMKs.findIndex(s => s.kode === course.kode);
         if (index >= 0) {
             // Remove
@@ -104,6 +132,19 @@ export default function StudentView({ catalog, onSubmitKrs, showToast }: Student
                         <span className="bp bp-green"><i className="bi bi-check-circle-fill me-1"></i>Status: Aktif</span>
                         <span className="bp bp-amber"><i className="bi bi-wallet2 me-1"></i>SPP: Lunas</span>
                         <span className="bp bp-blue"><i className="bi bi-person-badge-fill me-1"></i>Dosen Wali: Dr. Rina W.</span>
+                        {(() => {
+                            if (!submission) return <span className="bp bp-gray"><i className="bi bi-pencil-square me-1"></i>KRS: Draft</span>;
+                            switch (submission.status) {
+                                case 'approved':
+                                    return <span className="bp bp-green"><i className="bi bi-check-circle-fill me-1"></i>KRS: Disetujui</span>;
+                                case 'rejected':
+                                    return <span className="bp bp-rose"><i className="bi bi-x-circle-fill me-1"></i>KRS: Ditolak</span>;
+                                case 'revision':
+                                    return <span className="bp bp-purple"><i className="bi bi-arrow-counterclockwise me-1"></i>KRS: Perlu Revisi</span>;
+                                default:
+                                    return <span className="bp bp-amber"><i className="bi bi-hourglass-split me-1"></i>KRS: Menunggu Approval</span>;
+                            }
+                        })()}
                     </div>
                 </div>
                 <div className="ksh-stats">
@@ -125,6 +166,61 @@ export default function StudentView({ catalog, onSubmitKrs, showToast }: Student
                     </div>
                 </div>
             </div>
+
+            {/* Warning / Notes alerts for revision or rejection */}
+            {submission && submission.status === 'revision' && (
+                <div className="mb-4 p-4 rounded-xl border border-purple-200 bg-purple-50/70 text-purple-900 flex items-start gap-3" data-aos="fade-down">
+                    <i className="bi bi-exclamation-triangle-fill text-purple-600 text-lg mt-0.5 animate-bounce"></i>
+                    <div>
+                        <h6 className="font-bold text-sm text-purple-900">Perlu Revisi KRS</h6>
+                        <p className="text-xs text-purple-800 mt-1">
+                            Dosen Wali meminta Anda melakukan revisi pengisian KRS. Silakan sesuaikan pilihan mata kuliah Anda kembali.
+                        </p>
+                        {submission.catatan && (
+                            <div className="mt-2 p-2.5 bg-white/60 rounded-lg text-xs font-semibold text-purple-900 border border-purple-100">
+                                <span className="font-bold text-purple-950 block mb-1">Catatan/Alasan Revisi dari Dosen Wali:</span>
+                                "{submission.catatan}"
+                            </div>
+                        )}
+                    </div>
+                </div>
+            )}
+
+            {submission && submission.status === 'rejected' && (
+                <div className="mb-4 p-4 rounded-xl border border-rose-200 bg-rose-50/70 text-rose-900 flex items-start gap-3" data-aos="fade-down">
+                    <i className="bi bi-x-circle-fill text-rose-600 text-lg mt-0.5"></i>
+                    <div>
+                        <h6 className="font-bold text-sm text-rose-900">KRS Ditolak</h6>
+                        <p className="text-xs text-rose-800 mt-1">
+                            Pengajuan KRS Anda ditolak oleh Dosen Wali. Silakan isi ulang KRS sesuai ketentuan.
+                        </p>
+                        {submission.catatan && (
+                            <div className="mt-2 p-2.5 bg-white/60 rounded-lg text-xs font-semibold text-rose-900 border border-rose-100">
+                                <span className="font-bold text-rose-950 block mb-1">Catatan/Alasan Penolakan dari Dosen Wali:</span>
+                                "{submission.catatan}"
+                            </div>
+                        )}
+                    </div>
+                </div>
+            )}
+
+            {submission && submission.status === 'approved' && (
+                <div className="mb-4 p-4 rounded-xl border border-emerald-200 bg-emerald-50/70 text-emerald-950 flex items-start gap-3" data-aos="fade-down">
+                    <i className="bi bi-check-circle-fill text-emerald-600 text-lg mt-0.5"></i>
+                    <div>
+                        <h6 className="font-bold text-sm text-emerald-900">KRS Disetujui</h6>
+                        <p className="text-xs text-emerald-800 mt-1">
+                            Pengajuan KRS Anda telah disetujui oleh Dosen Wali. Anda dapat mencetak KSM Anda sekarang.
+                        </p>
+                        {submission.catatan && (
+                            <div className="mt-2 p-2.5 bg-white/60 rounded-lg text-xs font-semibold text-emerald-900 border border-emerald-100">
+                                <span className="font-bold text-emerald-950 block mb-1">Catatan dari Dosen Wali:</span>
+                                "{submission.catatan}"
+                            </div>
+                        )}
+                    </div>
+                </div>
+            )}
 
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-4">
                 {/* Left: MK Catalog */}
@@ -215,7 +311,7 @@ export default function StudentView({ catalog, onSubmitKrs, showToast }: Student
                             return (
                                 <div
                                     key={mk.kode}
-                                    className={`mk-card ${isSelected ? 'selected' : ''} ${hasConflict ? 'conflict' : ''}`}
+                                    className={`mk-card ${isSelected ? 'selected' : ''} ${hasConflict ? 'conflict' : ''} ${isReadOnly ? 'opacity-75 cursor-not-allowed' : ''}`}
                                     onClick={() => handleToggleMK(mk)}
                                 >
                                     <span className="mk-code">{mk.kode}</span>
@@ -378,6 +474,7 @@ export default function StudentView({ catalog, onSubmitKrs, showToast }: Student
                                 style={{ resize: 'vertical' }}
                                 value={notes}
                                 onChange={e => setNotes(e.target.value)}
+                                disabled={isReadOnly}
                             ></textarea>
                             <div style={{ fontSize: '.68rem', color: 'var(--text-muted)', marginTop: '4px' }}>
                                 Catatan ini akan terlihat oleh dosen wali saat mereview KRS Anda.
@@ -391,9 +488,41 @@ export default function StudentView({ catalog, onSubmitKrs, showToast }: Student
             <div className="krs-sticky-footer">
                 <div className="ksf-info">
                     <div style={{ fontSize: '.82rem', color: 'var(--text-muted)', marginRight: '8px' }}>Status:</div>
-                    <span className="bp bp-amber">
-                        <i className="bi bi-pencil-square me-1"></i>Draft - Belum Diajukan
-                    </span>
+                    {(() => {
+                        if (!submission) {
+                            return (
+                                <span className="bp bp-gray">
+                                    <i className="bi bi-pencil-square me-1"></i>Draft - Belum Diajukan
+                                </span>
+                            );
+                        }
+                        switch (submission.status) {
+                            case 'approved':
+                                return (
+                                    <span className="bp bp-green">
+                                        <i className="bi bi-check-circle-fill me-1"></i>Disetujui
+                                    </span>
+                                );
+                            case 'rejected':
+                                return (
+                                    <span className="bp bp-rose">
+                                        <i className="bi bi-x-circle-fill me-1"></i>Ditolak
+                                    </span>
+                                );
+                            case 'revision':
+                                return (
+                                    <span className="bp bp-purple">
+                                        <i className="bi bi-arrow-counterclockwise me-1"></i>Perlu Revisi
+                                    </span>
+                                );
+                            default:
+                                return (
+                                    <span className="bp bp-amber">
+                                        <i className="bi bi-hourglass-split me-1"></i>Menunggu Approval
+                                    </span>
+                                );
+                        }
+                    })()}
                     <div style={{ width: '1px', height: '28px', background: 'var(--border)', margin: '0 8px' }}></div>
                     <div className="ksf-stat">
                         <span className="ksf-num">{totalSKS}</span>
@@ -409,14 +538,14 @@ export default function StudentView({ catalog, onSubmitKrs, showToast }: Student
                     </div>
                 </div>
                 <div style={{ display: 'flex', gap: '8px' }}>
-                    <button className="btn-outline" onClick={() => showToast('Draft KRS tersimpan!')}>
+                    <button className="btn-outline" onClick={() => showToast('Draft KRS tersimpan!')} disabled={isReadOnly}>
                         <i className="bi bi-save"></i> Simpan Draft
                     </button>
                     <button
                         className="btn-submit-krs"
                         id="btnSubmitKRS"
                         onClick={() => onSubmitKrs(selectedMKs.length, totalSKS)}
-                        disabled={selectedMKs.length === 0}
+                        disabled={selectedMKs.length === 0 || isReadOnly}
                     >
                         <i className="bi bi-send-fill"></i> Ajukan KRS ke Dosen Wali
                     </button>

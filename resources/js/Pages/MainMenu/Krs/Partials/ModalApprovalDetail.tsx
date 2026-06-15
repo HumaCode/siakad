@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState, useEffect } from 'react';
 import Modal from '@/Components/Modal';
 
 interface SubmissionItem {
@@ -21,9 +21,9 @@ interface ModalApprovalDetailProps {
     onClose: () => void;
     submission: SubmissionItem | null;
     avColors: string[];
-    onApprove: (id: number) => void;
-    onReject: (id: number) => void;
-    onRequestRevision: (id: number) => void;
+    onApprove: (id: number, catatan?: string) => void;
+    onReject: (id: number, catatan?: string) => void;
+    onRequestRevision: (id: number, catatan?: string) => void;
 }
 
 export default function ModalApprovalDetail({
@@ -35,6 +35,16 @@ export default function ModalApprovalDetail({
     onReject,
     onRequestRevision
 }: ModalApprovalDetailProps) {
+    const [catatanDosen, setCatatanDosen] = useState('');
+    const [errorCatatan, setErrorCatatan] = useState('');
+
+    useEffect(() => {
+        if (isOpen) {
+            setCatatanDosen('');
+            setErrorCatatan('');
+        }
+    }, [isOpen, submission]);
+
     if (!isOpen || !submission) return null;
 
     const bgAvatar = avColors[submission.id % avColors.length];
@@ -143,20 +153,52 @@ export default function ModalApprovalDetail({
 
                         <div style={{ marginTop: '12px' }}>
                             <label style={{ fontSize: '.78rem', fontWeight: 700, color: 'var(--text-dark)', display: 'block', marginBottom: '5px' }}>
-                                Catatan untuk Mahasiswa (opsional):
+                                Catatan untuk Mahasiswa (Wajib untuk Revisi/Tolak):
                             </label>
-                            <textarea className="form-ctrl" rows={2} placeholder="Tulis catatan atau alasan keputusan Anda..."></textarea>
+                            {errorCatatan && (
+                                <p className="text-rose-500 text-xs mb-2 font-medium">
+                                    <i className="bi bi-exclamation-circle me-1"></i>{errorCatatan}
+                                </p>
+                            )}
+                            <textarea
+                                className={`form-ctrl ${errorCatatan ? 'border-rose-500 bg-rose-50/10' : ''}`}
+                                rows={2}
+                                placeholder="Tulis catatan atau alasan keputusan Anda..."
+                                value={catatanDosen}
+                                onChange={e => {
+                                    setCatatanDosen(e.target.value);
+                                    if (e.target.value.trim()) setErrorCatatan('');
+                                }}
+                            />
                         </div>
                     </div>
                     <div className="modal-footer flex items-center justify-between p-4 border-t border-slate-100">
-                        <button className="btn-reject" onClick={() => onReject(submission.id)}>
+                        <button
+                            className="btn-reject"
+                            onClick={() => {
+                                if (!catatanDosen.trim()) {
+                                    setErrorCatatan('Catatan penolakan wajib diisi agar mahasiswa mengetahui alasannya.');
+                                    return;
+                                }
+                                onReject(submission.id, catatanDosen);
+                            }}
+                        >
                             <i className="bi bi-x-circle-fill"></i> Tolak KRS
                         </button>
                         <div style={{ display: 'flex', gap: '8px' }}>
-                            <button className="btn-detail" onClick={() => onRequestRevision(submission.id)}>
+                            <button
+                                className="btn-detail"
+                                onClick={() => {
+                                    if (!catatanDosen.trim()) {
+                                        setErrorCatatan('Catatan revisi wajib diisi agar mahasiswa mengetahui bagian yang perlu diperbaiki.');
+                                        return;
+                                    }
+                                    onRequestRevision(submission.id, catatanDosen);
+                                }}
+                            >
                                 <i className="bi bi-arrow-counterclockwise"></i> Minta Revisi
                             </button>
-                            <button className="btn-approve" onClick={() => onApprove(submission.id)}>
+                            <button className="btn-approve" onClick={() => onApprove(submission.id, catatanDosen)}>
                                 <i className="bi bi-check-circle-fill"></i> Setujui KRS
                             </button>
                         </div>
