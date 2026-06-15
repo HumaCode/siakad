@@ -64,7 +64,7 @@ export default function ModalSettingKRS({ isOpen, onClose, onSave }: ModalSettin
                             </div>
                         </div>
                     </div>
-                    <div className="modal-footer" style={{ justifyContent: 'space-between' }}>
+                    <div className="modal-footer flex items-center justify-between p-4 border-t border-slate-100">
                         <button className="btn-outline" onClick={onClose}>Batal</button>
                         <button className="btn-add" onClick={onSave}>
                             <i className="bi bi-check-lg"></i> Simpan Pengaturan

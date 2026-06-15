@@ -148,7 +148,7 @@ export default function ModalApprovalDetail({
                             <textarea className="form-ctrl" rows={2} placeholder="Tulis catatan atau alasan keputusan Anda..."></textarea>
                         </div>
                     </div>
-                    <div className="modal-footer" style={{ justifyContent: 'space-between' }}>
+                    <div className="modal-footer flex items-center justify-between p-4 border-t border-slate-100">
                         <button className="btn-reject" onClick={() => onReject(submission.id)}>
                             <i className="bi bi-x-circle-fill"></i> Tolak KRS
                         </button>

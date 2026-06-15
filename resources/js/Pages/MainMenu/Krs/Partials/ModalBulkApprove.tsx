@@ -51,7 +51,7 @@ export default function ModalBulkApprove({ isOpen, onClose, onApproveAll }: Moda
                             </div>
                         </div>
                     </div>
-                    <div className="modal-footer" style={{ justifyContent: 'space-between' }}>
+                    <div className="modal-footer flex items-center justify-between p-4 border-t border-slate-100">
                         <button className="btn-outline" onClick={onClose}>Batal</button>
                         <button className="btn-approve" onClick={onApproveAll}>
                             <i className="bi bi-check2-all"></i> Approve 143 KRS Sekaligus
